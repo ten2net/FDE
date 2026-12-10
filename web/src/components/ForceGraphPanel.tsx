@@ -84,7 +84,7 @@ export function ForceGraphPanel({
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-xl border border-line bg-[var(--color-graph-bg)]">
-      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-panel/80 px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-muted backdrop-blur">
+      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-surface/80 px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-muted backdrop-blur">
         FORCE GRAPH · {filtered.nodes.length} NODES
       </div>
       {width > 0 && height > 0 ? (

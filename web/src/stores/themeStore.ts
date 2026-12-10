@@ -6,6 +6,8 @@ const STORAGE_KEY = 'fde-dashboard-theme'
 
 function readInitialTheme(): Theme {
   try {
+    const fromQuery = new URLSearchParams(window.location.search).get('theme')
+    if (fromQuery === 'dark' || fromQuery === 'light') return fromQuery
     return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
   } catch {
     return 'light'

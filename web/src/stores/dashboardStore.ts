@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import type { GraphNode, TrackStat } from '../types/graph'
 
+export type AppTab = 'home' | 'library' | 'graph' | 'article'
+
 interface DashboardState {
+  activeTab: AppTab
   selectedNodeId: string | null
   selectedDocPath: string | null
   searchQuery: string
@@ -9,6 +12,7 @@ interface DashboardState {
   graphCollapsed: boolean
   highlightedTrackId: string | null
   recentDocs: string[]
+  setActiveTab: (tab: AppTab) => void
   setSearchQuery: (q: string) => void
   selectNode: (node: GraphNode | null) => void
   openDoc: (path: string, trackId?: string | null) => void
@@ -19,6 +23,7 @@ interface DashboardState {
 }
 
 export const useDashboardStore = create<DashboardState>((set, get) => ({
+  activeTab: 'home',
   selectedNodeId: null,
   selectedDocPath: null,
   searchQuery: '',
@@ -26,6 +31,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   graphCollapsed: false,
   highlightedTrackId: null,
   recentDocs: [],
+  setActiveTab: (tab) => set({ activeTab: tab }),
   setSearchQuery: (q) => set({ searchQuery: q }),
   selectNode: (node) => {
     if (!node) {
@@ -43,6 +49,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   openDoc: (path, trackId = null) => {
     const recent = [path, ...get().recentDocs.filter((p) => p !== path)].slice(0, 8)
     set({
+      activeTab: 'article',
       selectedDocPath: path,
       articleExpanded: false,
       highlightedTrackId: trackId,
@@ -53,7 +60,13 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     window.history.replaceState({}, '', url.toString())
   },
   closeArticle: () => {
-    set({ selectedDocPath: null, articleExpanded: false, selectedNodeId: null })
+    set({
+      activeTab: 'home',
+      selectedDocPath: null,
+      articleExpanded: false,
+      selectedNodeId: null,
+      highlightedTrackId: null,
+    })
     const url = new URL(window.location.href)
     url.searchParams.delete('doc')
     window.history.replaceState({}, '', url.toString())

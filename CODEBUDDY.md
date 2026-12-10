@@ -54,12 +54,14 @@ Markdown 文档本身无需构建，任意编辑器或 GitHub 预览即可。
 
 ## 前端架构（web/）
 
-- `src/main.tsx` / `src/App.tsx`：入口；`App` 把生成的 graph/stats JSON 传给 `DashboardLayout`。
-- `src/components/`：UI 组件；`cards/` 为仪表盘卡片，`DashboardLayout.tsx` 为布局，`ForceGraphPanel.tsx` 用 `react-force-graph-2d` 渲染知识图谱，`ArticlePanel.tsx` 用 `react-markdown` + `remark-gfm` 渲染文档正文。
-- `src/stores/dashboardStore.ts`：Zustand 状态（选中节点/文档、搜索、图谱折叠、最近文档），并把当前文档路径同步到 URL 查询参数 `?doc=...`（深链格式见 `web/README.md`）。
+- `src/main.tsx` / `src/App.tsx`：入口；`App` 把生成的 graph/stats JSON 传给 `AppShell`。
+- `src/components/AppShell.tsx`：响应式框架。PC（≥1024px）为左侧 `SideNav` + 主内容区；手机/平板为 `MobileHeader` + 内容区 + 固定 `BottomNav`（首页/目录/图谱/阅读）。处理 `?doc=...`、`?tab=...` 深链与旧 hash 兼容，手机端搜索为全屏浮层。
+- 四个视图：`HomeView.tsx`（编辑式学习首页：hero、学习路径、轨道卡片）、`LibraryView.tsx`（手机端轨道横向 chip → 文档列表；PC 双栏）、`GraphView.tsx`（全屏图谱 + 轨道筛选）、`ArticleView.tsx`（阅读页：顶部阅读进度条、手机端底部目录抽屉、PC 端右侧 TOC、上/下篇）。文档正文由 `react-markdown` + `remark-gfm` 渲染；`ForceGraphPanel.tsx` 用 `react-force-graph-2d` 渲染知识图谱并按主题调整节点色。
+- `src/stores/dashboardStore.ts`：Zustand 状态（`activeTab`、选中节点/文档、搜索、最近文档），文档路径同步到 `?doc=...`、当前标签同步到 `?tab=...`。`src/stores/themeStore.ts`：深浅主题（缺省浅色，localStorage 持久化，支持 `?theme=` 覆盖）。
+- `src/hooks/useMediaQuery.ts`：响应式断点 hook。
 - `src/lib/`：文档路径解析（`docPath.ts`，相对链接→仓库内路径）、目录提取、导航等纯函数，是测试覆盖的重点。
 - `src/types/graph.ts`：图谱与统计数据类型；`react-force-graph-2d.d.ts` 为无类型依赖的声明补丁。
-- 数据生成流水线：`generate-graph.mjs` 只取每条轨道前 6 篇作为图谱节点（其余仅进列表/统计），并按索引取模生成 `progress`/`status` 等演示字段；`prepare-content.mjs` 把根目录 `docs/`、`pictures/` 复制进 `web/public/` 供运行时 fetch。这两个脚本读的是**仓库根目录**内容，不要对 `web/public/docs/` 直接编辑——它会被覆盖且已 gitignore。
+- 数据生成流水线：`generate-graph.mjs` 只取每条轨道前 6 篇作为图谱节点（其余仅进列表/统计）；`prepare-content.mjs` 把根目录 `docs/`、`pictures/` 复制进 `web/public/` 供运行时 fetch。这两个脚本读的是**仓库根目录**内容，不要对 `web/public/docs/` 直接编辑——它会被覆盖且已 gitignore。每次 build 都会重写 `src/data/*.json` 的 `generatedAt` 时间戳，如无内容变化可还原这两个文件。
 
 ## 内容贡献约定（来自 CONTRIBUTING.md）
 
