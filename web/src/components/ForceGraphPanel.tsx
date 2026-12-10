@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d'
 import type { GraphNode, KnowledgeGraph } from '../types/graph'
 import { useDashboardStore } from '../stores/dashboardStore'
+import { useThemeStore } from '../stores/themeStore'
 
 export function ForceGraphPanel({
   graph,
@@ -17,6 +18,7 @@ export function ForceGraphPanel({
   const highlightedTrackId = useDashboardStore((s) => s.highlightedTrackId)
   const searchQuery = useDashboardStore((s) => s.searchQuery)
   const selectNode = useDashboardStore((s) => s.selectNode)
+  const theme = useThemeStore((s) => s.theme)
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -55,8 +57,33 @@ export function ForceGraphPanel({
     return () => window.clearTimeout(id)
   }, [filtered.nodes.length, width, height])
 
+  // 图谱节点色来自生成数据（为深色底设计），浅色下统一调暗以保证对比度。
+  const nodeColor = (color: string) => {
+    if (theme === 'dark') return color || '#4ee2c5'
+    const darkMap: Record<string, string> = {
+      '#4ee2c5': '#0f9d84',
+      '#7dd3fc': '#2b86c4',
+      '#ffb454': '#b26a00',
+      '#c4b5fd': '#7c5cc4',
+      '#fb7185': '#c23b56',
+      '#34d399': '#1a9c6b',
+      '#f472b6': '#b83a82',
+      '#a3e635': '#5f8a15',
+      '#38bdf8': '#1a7fb8',
+      '#fbbf24': '#a8760a',
+      '#818cf8': '#5a55c4',
+      '#2dd4bf': '#0f9486',
+    }
+    return darkMap[color] ?? '#0f9d84'
+  }
+
+  const palette =
+    theme === 'dark'
+      ? { link: 'rgba(255,255,255,0.16)', stroke: 'rgba(255,255,255,0.35)', label: 'rgba(232,232,232,0.85)', selected: '#ffffff' }
+      : { link: 'rgba(16,33,43,0.22)', stroke: 'rgba(16,33,43,0.35)', label: 'rgba(20,33,43,0.85)', selected: '#0b806c' }
+
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-xl border border-line bg-[#0c0d14]">
+    <div className="relative h-full w-full overflow-hidden rounded-xl border border-line bg-[var(--color-graph-bg)]">
       <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-panel/80 px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-muted backdrop-blur">
         FORCE GRAPH · {filtered.nodes.length} NODES
       </div>
@@ -68,7 +95,7 @@ export function ForceGraphPanel({
           graphData={filtered}
           backgroundColor="rgba(0,0,0,0)"
           nodeRelSize={5}
-          linkColor={() => 'rgba(255,255,255,0.16)'}
+          linkColor={() => palette.link}
           linkWidth={1}
           linkDirectionalParticles={1}
           linkDirectionalParticleWidth={1.2}
@@ -91,11 +118,11 @@ export function ForceGraphPanel({
             ctx.globalAlpha = alpha
             ctx.beginPath()
             ctx.arc(x, y, radius, 0, Math.PI * 2)
-            ctx.fillStyle = n.color || '#4ee2c5'
+            ctx.fillStyle = nodeColor(n.color || '')
             ctx.fill()
 
             if (selected || n.type === 'track' || n.type === 'hub') {
-              ctx.strokeStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.35)'
+              ctx.strokeStyle = selected ? palette.selected : palette.stroke
               ctx.lineWidth = selected ? 2 : 1
               ctx.stroke()
             }
@@ -106,7 +133,7 @@ export function ForceGraphPanel({
               ctx.font = `${n.type === 'hub' ? 600 : 500} ${fontSize}px JetBrains Mono, monospace`
               ctx.textAlign = 'center'
               ctx.textBaseline = 'top'
-              ctx.fillStyle = selected ? '#ffffff' : 'rgba(232,232,232,0.85)'
+              ctx.fillStyle = selected ? palette.selected : palette.label
               ctx.fillText(label.length > 14 ? `${label.slice(0, 14)}…` : label, x, y + radius + 2)
             }
             ctx.globalAlpha = 1

@@ -7,8 +7,8 @@
 > AI 前线部署工程师：角色 · 交付 · 落地 · 面试
 
 [在线阅读](docs/00-导读/学习路径-转岗者.md)
-[GitHub](https://github.com/VanGong1999/FDE)
-[AI 推理](https://github.com/VanGong1999/ai-inference)
-[AI Agent](https://github.com/VanGong1999/llm-agents-interview)
+[GitHub](https://github.com/ten2net/FDE)
+[AI 推理](https://github.com/ten2net/ai-inference)
+[AI Agent](https://github.com/ten2net/llm-agents-interview)
 
 ![color](#ecfdf8)

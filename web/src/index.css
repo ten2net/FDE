@@ -4,6 +4,39 @@
 @theme {
   --font-sans: 'Noto Sans SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 缺省为浅色主题；深色通过 html[data-theme='dark'] 覆盖 */
+  --color-canvas: #f4f6f8;
+  --color-canvas-deep: #e8edf1;
+  --color-panel: #ffffff;
+  --color-panel-raised: #f0f4f7;
+  --color-ink: #14212b;
+  --color-muted: #5b6b78;
+  --color-subtle: #8494a1;
+  --color-line: rgb(16 33 43 / 0.1);
+  --color-line-strong: rgb(16 33 43 / 0.18);
+  --color-accent: #0f9d84;
+  --color-accent-strong: #0b806c;
+  --color-accent-dim: rgb(15 157 132 / 0.12);
+  --color-warm: #b26a00;
+  --color-warn: #cf4b43;
+  --color-ok: #1a9c6b;
+
+  /* 供组件内硬编码颜色使用的语义变量 */
+  --color-topbar: rgb(255 255 255 / 0.92);
+  --color-graph-bg: #f8fafb;
+  --color-grid-line: rgb(16 33 43 / 0.16);
+  --color-label: rgb(20 33 43 / 0.85);
+  --color-hover-bg: rgb(16 33 43 / 0.05);
+  --color-inset-shadow: rgb(255 255 255 / 0.9);
+  --color-code-bg: rgb(16 33 43 / 0.06);
+  --color-codeblock-bg: #eef2f5;
+  --color-active-ok: #1a9c6b;
+  --color-active-ready: #2b86c4;
+  --color-active-warn: #b26a00;
+}
+
+html[data-theme='dark'] {
   --color-canvas: #0a0a0f;
   --color-canvas-deep: #0f1117;
   --color-panel: #16161e;
@@ -19,6 +52,18 @@
   --color-warm: #ffb454;
   --color-warn: #ff7b72;
   --color-ok: #55e1a6;
+
+  --color-topbar: rgb(7 8 13 / 0.92);
+  --color-graph-bg: #0c0d14;
+  --color-grid-line: rgb(255 255 255 / 0.35);
+  --color-label: rgb(232 232 232 / 0.85);
+  --color-hover-bg: rgb(255 255 255 / 0.05);
+  --color-inset-shadow: rgb(255 255 255 / 0.04);
+  --color-code-bg: rgb(255 255 255 / 0.06);
+  --color-codeblock-bg: #0b0d14;
+  --color-active-ok: #55e1a6;
+  --color-active-ready: #7dd3fc;
+  --color-active-warn: #ffb454;
 }
 
 * {
@@ -35,19 +80,19 @@ body {
   margin: 0;
   color: var(--color-ink);
   background:
-    radial-gradient(900px 420px at 88% -10%, rgb(78 226 197 / 0.09), transparent 60%),
-    radial-gradient(700px 480px at 0% 20%, rgb(255 180 84 / 0.05), transparent 55%),
+    radial-gradient(900px 420px at 88% -10%, var(--color-accent-dim), transparent 60%),
+    radial-gradient(700px 480px at 0% 20%, var(--color-hover-bg), transparent 55%),
     linear-gradient(180deg, var(--color-canvas) 0%, var(--color-canvas-deep) 100%);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgb(78 226 197 / 0.28);
+  background: var(--color-accent-dim);
 }
 
 :focus-visible {
-  outline: 2px solid rgb(78 226 197 / 0.55);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -110,7 +155,7 @@ body {
   font-size: 0.86em;
   padding: 0.12em 0.35em;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--color-code-bg);
 }
 
 .markdown-body pre {
@@ -118,7 +163,7 @@ body {
   padding: 1rem;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #0b0d14;
+  background: var(--color-codeblock-bg);
 }
 
 .markdown-body pre code {

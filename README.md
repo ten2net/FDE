@@ -6,7 +6,7 @@
 
 > **理解业务 → 建模与拆解 → 交付 AI 系统 → 验证结果 → 让客户持续使用**
 
-[在线阅读](https://vangong1999.github.io/FDE/) · [四周转岗路径](https://vangong1999.github.io/FDE/#/docs/00-导读/学习路径-转岗者.md) · [面试题库](https://vangong1999.github.io/FDE/#/docs/09-面试题/README.md) · [贡献指南](CONTRIBUTING.md)
+[在线阅读](https://fde.luckybrother.cc) · [四周转岗路径](https://fde.luckybrother.cc/#/docs/00-导读/学习路径-转岗者.md) · [面试题库](https://fde.luckybrother.cc/#/docs/09-面试题/README.md) · [贡献指南](CONTRIBUTING.md)
 
 如果你正在从后端/全栈转向 FDE、Applied AI、Solutions Engineer 或 AI Architect，这个仓库可以作为一套中文学习路线、交付手册和面试训练场。
 
@@ -82,15 +82,15 @@ Week 4  面试与现场操练        →  系统设计 / Decomposition / 客户�
 
 如果你想继续深入模型推理或 Agent，可以配合作者的两个专题库：
 
-- [AI 推理工程](https://github.com/VanGong1999/ai-inference)：GPU、显存、Serving、批处理、KV Cache、vLLM、性能与成本
-- [AI Agent 知识库](https://github.com/VanGong1999/llm-agents-interview)：Agent 面试、系统设计、工具调用、多 Agent 和护栏
+- [AI 推理工程](https://github.com/ten2net/ai-inference)：GPU、显存、Serving、批处理、KV Cache、vLLM、性能与成本
+- [AI Agent 知识库](https://github.com/ten2net/llm-agents-interview)：Agent 面试、系统设计、工具调用、多 Agent 和护栏
 
 ## 本地阅读与站点开发
 
 课程正文是 Markdown，直接在 GitHub 阅读即可。仓库里的 `web/` 是在线站点的 Dashboard 前端，包含文档索引和知识图谱。
 
 ```bash
-git clone https://github.com/VanGong1999/FDE.git
+git clone https://github.com/ten2net/FDE.git
 cd FDE/web
 npm install
 npm run dev
@@ -102,7 +102,7 @@ npm run dev
 npm run build
 ```
 
-如果只想阅读内容，打开[在线站点](https://vangong1999.github.io/FDE/)即可，无需安装依赖。
+如果只想阅读内容，打开[在线站点](https://fde.luckybrother.cc)即可，无需安装依赖。
 
 ## 如何贡献
 
@@ -124,7 +124,7 @@ npm run build
 
 ## 反馈与交流
 
-欢迎通过 [GitHub Issues](https://github.com/VanGong1999/FDE/issues) 提交勘误、建议和新主题，也可以通过 [Discussions](https://github.com/VanGong1999/FDE/discussions) 交流转岗、面试和 AI 交付经验。
+欢迎通过 [GitHub Issues](https://github.com/ten2net/FDE/issues) 提交勘误、建议和新主题，也可以通过 [Discussions](https://github.com/ten2net/FDE/discussions) 交流转岗、面试和 AI 交付经验。
 
 ## 项目状态
 

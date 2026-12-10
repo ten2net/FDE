@@ -28,7 +28,7 @@ export function ProgressCard({
         </span>
         <span className="font-mono text-[10px] text-subtle">CLONE / INDEX</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/5">
+      <div className="h-2 overflow-hidden rounded-full bg-[var(--color-hover-bg)]">
         <div
           className="h-full rounded-full bg-gradient-to-r from-accent-strong to-accent transition-[width] duration-700 ease-out"
           style={{ width: `${progress}%` }}

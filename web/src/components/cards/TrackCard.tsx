@@ -31,7 +31,7 @@ export function TrackCard({
       <div className="mt-1 font-mono text-[10px] text-muted">
         {track.docCount} DOCS · {track.progress}%
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--color-hover-bg)]">
         <div
           className="h-full rounded-full transition-[width] duration-700"
           style={{ width: `${track.progress}%`, background: track.color }}

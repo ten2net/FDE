@@ -20,7 +20,7 @@ export function StatCard({
       key={flashKey}
       initial={{ opacity: 0.7 }}
       animate={{ opacity: 1 }}
-      className="rounded-xl border border-line bg-panel p-3.5 shadow-[inset_0_1px_0_rgb(255_255_255_/0.04)]"
+      className="rounded-xl border border-line bg-panel p-3.5 shadow-[inset_0_1px_0_var(--color-inset-shadow)]"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="font-mono text-[10px] tracking-[0.16em] text-subtle uppercase">{label}</span>

@@ -1,4 +1,5 @@
-import { ExternalLink, Menu, Search } from 'lucide-react'
+import { ExternalLink, Menu, Moon, Search, Sun } from 'lucide-react'
+import { useThemeStore } from '../stores/themeStore'
 import { AnimatedNumber } from './AnimatedNumber'
 
 export function TopBar({
@@ -16,8 +17,10 @@ export function TopBar({
   onSearch: (value: string) => void
   onToggleGraph: () => void
 }) {
+  const theme = useThemeStore((s) => s.theme)
+  const toggleTheme = useThemeStore((s) => s.toggleTheme)
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-[#07080d]/92 px-3 backdrop-blur md:px-5">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-[var(--color-topbar)] px-3 backdrop-blur md:px-5">
       <button
         type="button"
         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-panel text-muted lg:hidden"
@@ -60,8 +63,18 @@ export function TopBar({
         />
       </label>
 
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-panel text-muted hover:text-accent"
+        aria-label={theme === 'light' ? '切换到深色主题' : '切换到浅色主题'}
+        title={theme === 'light' ? '切换到深色主题' : '切换到浅色主题'}
+      >
+        {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+      </button>
+
       <a
-        href="https://github.com/VanGong1999/FDE"
+        href="https://github.com/ten2net/FDE"
         target="_blank"
         rel="noreferrer"
         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-panel text-muted hover:text-accent"

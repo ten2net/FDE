@@ -1,4 +1,5 @@
 import { Area, AreaChart, ResponsiveContainer } from 'recharts'
+import { useThemeStore } from '../../stores/themeStore'
 
 export function MiniChartCard({
   label,
@@ -9,6 +10,7 @@ export function MiniChartCard({
   valueLabel: string
   data: number[]
 }) {
+  const accent = useThemeStore((s) => s.theme) === 'light' ? '#0f9d84' : '#4ee2c5'
   const chartData = data.map((v, i) => ({ i, v }))
   return (
     <div className="rounded-xl border border-line bg-panel p-3.5">
@@ -21,14 +23,14 @@ export function MiniChartCard({
           <AreaChart data={chartData} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#4ee2c5" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#4ee2c5" stopOpacity={0} />
+                <stop offset="0%" stopColor={accent} stopOpacity={0.45} />
+                <stop offset="100%" stopColor={accent} stopOpacity={0} />
               </linearGradient>
             </defs>
             <Area
               type="monotone"
               dataKey="v"
-              stroke="#4ee2c5"
+              stroke={accent}
               strokeWidth={1.5}
               fill="url(#sparkFill)"
               isAnimationActive={false}

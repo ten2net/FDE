@@ -295,7 +295,7 @@ function TocLink({
         } ${
           active
             ? 'bg-accent-dim font-medium text-accent'
-            : 'text-muted hover:bg-white/5 hover:text-ink'
+            : 'text-muted hover:bg-[var(--color-hover-bg)] hover:text-ink'
         }`}
       >
         <span className="line-clamp-2">{item.text}</span>

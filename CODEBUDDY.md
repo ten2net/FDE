@@ -1,0 +1,78 @@
+# CODEBUDDY.md
+
+This file provides guidance to CodeBuddy Code when working with code in this repository.
+
+## 仓库性质
+
+这是一个面向 FDE（Forward Deployed Engineer）的中文学习与面试知识库，主体是纯 Markdown 文档（根目录 `docs/`），不是传统应用。仓库里有两套前端：
+
+- **根 `index.html` + Docsify**：文档阅读站，通过 CDN 加载 Docsify，读取 `docs/` 与 `_sidebar.md`，无需构建。
+- **`web/`**：Vite + React 的 "FDE OPS Dashboard" 操作台，含文档索引与知识图谱，依赖 `docs/` 内容生成数据。
+
+CI（`.github/workflows/pages.yml`）在 push 到 `main` 时构建 `web/` 并部署到 GitHub Pages。
+
+## 常用命令
+
+所有前端命令都在 `web/` 目录下执行（Node 22，与 CI 一致）：
+
+```bash
+cd web
+npm install                 # 安装依赖（CI 用 npm ci）
+npm run dev                 # 本地开发；predev 会先生成图谱数据并复制文档
+npm run build               # 生产构建：tsc -b && vite build
+npm run lint                # oxlint（配置见 web/.oxlintrc.json）
+npm run preview             # 预览 dist/
+npm run generate            # 仅重新生成知识图谱/统计 JSON
+npm run prepare-content     # 仅重新复制 docs/ 与 pictures/ 到 public/
+```
+
+`dev` 与 `build` 的 `pre*` 钩子会自动执行 `generate` + `prepare-content`，生成产物在 `web/src/data/`。若只改了 Markdown 内容、图谱/统计没刷新，手动跑这两个脚本。
+
+GitHub Pages 构建需要环境变量：
+
+```bash
+GITHUB_PAGES=true npm run build   # base 设为 /FDE/，产物在 web/dist/
+```
+
+`web/src/lib/docPath.test.ts` 是独立断言脚本，没有接入测试框架，用 Node 原生 TS 剥离运行（Node 22+）：
+
+```bash
+cd web
+node --experimental-strip-types src/lib/docPath.test.ts
+```
+
+Markdown 文档本身无需构建，任意编辑器或 GitHub 预览即可。
+
+## 内容架构
+
+- `docs/00-导读` ~ `docs/14-Palantir-Ontology官方文档`：按编号组织的内容目录，编号即学习顺序/主题分组；`docs/templates/` 是可直接复制的模板；每个主题目录通常有 `README.md` 作为索引。
+- `_sidebar.md`：根 Docsify 侧边栏，同时是 `web/` 图谱数据的**唯一数据源**——`web/scripts/generate-graph.mjs` 解析其中的 `**轨道名**` 标题和 `* [标题](/docs/...)` 链接，生成 `knowledge-graph.json` 与 `track-stats.json`。新增/调整文档轨道必须同步更新此文件。
+- `index.html`：Docsify SPA 入口，`window.$docsify` 配置在此；主题、Mermaid（锁定 v9.3.0）、KaTeX、主题切换等脚本逻辑也在内联脚本中。
+- `references/sources.md`：全库引用总表。
+- `wechat-articles/`：把微信公众号文章转成 `docs/12-读懂FDE系列/` 与 `docs/13-读懂Ontology系列/` 离线文档的 Python 工具链（`fetch → extract → deepseek_pass → verify → publish_docs`）。成品发布到 `docs/`，工具本身留在此目录；`plan.md` 是待抓取链接清单，deepseek API key 走 `.env`（已 gitignore）。详见 `wechat-articles/README.md`。
+- `docs/superpowers/`：历史 spec/plan 文档，记录视觉刷新、Dashboard 等设计决策。
+
+## 前端架构（web/）
+
+- `src/main.tsx` / `src/App.tsx`：入口；`App` 把生成的 graph/stats JSON 传给 `DashboardLayout`。
+- `src/components/`：UI 组件；`cards/` 为仪表盘卡片，`DashboardLayout.tsx` 为布局，`ForceGraphPanel.tsx` 用 `react-force-graph-2d` 渲染知识图谱，`ArticlePanel.tsx` 用 `react-markdown` + `remark-gfm` 渲染文档正文。
+- `src/stores/dashboardStore.ts`：Zustand 状态（选中节点/文档、搜索、图谱折叠、最近文档），并把当前文档路径同步到 URL 查询参数 `?doc=...`（深链格式见 `web/README.md`）。
+- `src/lib/`：文档路径解析（`docPath.ts`，相对链接→仓库内路径）、目录提取、导航等纯函数，是测试覆盖的重点。
+- `src/types/graph.ts`：图谱与统计数据类型；`react-force-graph-2d.d.ts` 为无类型依赖的声明补丁。
+- 数据生成流水线：`generate-graph.mjs` 只取每条轨道前 6 篇作为图谱节点（其余仅进列表/统计），并按索引取模生成 `progress`/`status` 等演示字段；`prepare-content.mjs` 把根目录 `docs/`、`pictures/` 复制进 `web/public/` 供运行时 fetch。这两个脚本读的是**仓库根目录**内容，不要对 `web/public/docs/` 直接编辑——它会被覆盖且已 gitignore。
+
+## 内容贡献约定（来自 CONTRIBUTING.md）
+
+- 主读者假设为有后端/全栈经验者；零基础内容放独立路径。
+- 每篇应含步骤、清单、示例或决策树；外部资料写成「精华精读 + 重点意译 + 可操作清单」，禁止整篇 verbatim 搬运。
+- 凡引用外部观点，文末必须有 `## 参考与来源` 表格；无引用则写「本文为原创综述」。新增引用同时更新 `references/sources.md`。
+- 新建 `docs/07-外文精读/` 文章强制四段结构：`## 精华摘要`、`## 重点内容`、`## 可操作清单`、`## 参考与来源`。
+- 术语统一：FDE（总称）、FDSE（Palantir 等）、Applied AI Engineer（Anthropic 等）；Decomposition、RAG、Eval、Guardrails 保留英文，首次出现附中文。新术语同步 `docs/00-导读/术语表.md`。
+- 新增文档轨道时同步对应目录 `README.md`、根 `_sidebar.md`；新增顶级章节再更新根 `README.md`。
+- PR 描述说明内容解决什么问题、读者如何验证。
+
+## 工作时的注意事项
+
+- 改了 `_sidebar.md` 或 `docs/` 内容后，前端数据需重新生成才能反映到 Dashboard（`npm run generate` / `npm run prepare-content`）。
+- 根 `README.md` 是内容导航主入口，新增顶级栏目或学习路径时保持其链接有效。
+- 不要提交 `.env`、抓取工作区产物或 `web/public/docs/`、`web/dist/`（均被 gitignore）。

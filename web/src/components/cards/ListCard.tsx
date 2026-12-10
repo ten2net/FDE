@@ -25,7 +25,7 @@ export function ListCard({
                 className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${
                   active
                     ? 'bg-accent-dim text-accent'
-                    : 'text-muted hover:bg-white/5 hover:text-ink'
+                    : 'text-muted hover:bg-[var(--color-hover-bg)] hover:text-ink'
                 }`}
               >
                 <span className="font-mono text-[10px] text-subtle">
