@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-11T01:11:07.452Z",
-  "trackCount": 16,
-  "docCount": 325,
-  "graphNodeCount": 110,
+  "generatedAt": "2026-12-11T08:54:42.469Z",
+  "trackCount": 17,
+  "docCount": 337,
+  "graphNodeCount": 117,
   "tracks": [
     {
       "id": "track:导读",
@@ -1804,6 +1804,77 @@
       ],
       "progress": 70,
       "status": "ACTIVE"
+    },
+    {
+      "id": "track:16-fdeworker-行业落地实战",
+      "name": "16 fdeworker 行业落地实战",
+      "color": "#fb7185",
+      "docCount": 12,
+      "graphDocCount": 6,
+      "docs": [
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/README.md",
+          "title": "轨道目录",
+          "path": "docs/16-fdeworker行业落地实战/README.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md",
+          "title": "00 如何用 fdeworker 驱动项目",
+          "path": "docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/01-证券投资行业.md",
+          "title": "01 证券投资行业",
+          "path": "docs/16-fdeworker行业落地实战/01-证券投资行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md",
+          "title": "02 军工船舶制造科研院所",
+          "path": "docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md",
+          "title": "03 新能源汽车制造行业",
+          "path": "docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/04-生物医药研发行业.md",
+          "title": "04 生物医药研发行业",
+          "path": "docs/16-fdeworker行业落地实战/04-生物医药研发行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/05-离散制造与工业装备.md",
+          "title": "05 离散制造与工业装备",
+          "path": "docs/16-fdeworker行业落地实战/05-离散制造与工业装备.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/06-零售与快消行业.md",
+          "title": "06 零售与快消行业",
+          "path": "docs/16-fdeworker行业落地实战/06-零售与快消行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/07-电力与能源行业.md",
+          "title": "07 电力与能源行业",
+          "path": "docs/16-fdeworker行业落地实战/07-电力与能源行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/08-医疗健康服务行业.md",
+          "title": "08 医疗健康服务行业",
+          "path": "docs/16-fdeworker行业落地实战/08-医疗健康服务行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/09-政务与公共服务行业.md",
+          "title": "09 政务与公共服务行业",
+          "path": "docs/16-fdeworker行业落地实战/09-政务与公共服务行业.md"
+        },
+        {
+          "id": "doc:docs/16-fdeworker行业落地实战/10-物流与供应链行业.md",
+          "title": "10 物流与供应链行业",
+          "path": "docs/16-fdeworker行业落地实战/10-物流与供应链行业.md"
+        }
+      ],
+      "progress": 87,
+      "status": "READY"
     }
   ]
 }

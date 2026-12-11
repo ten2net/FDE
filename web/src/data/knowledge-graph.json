@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:11:07.452Z",
+  "generatedAt": "2026-12-11T08:54:42.469Z",
   "nodes": [
     {
       "id": "hub:fde",
@@ -1099,6 +1099,76 @@
       "color": "#c4b5fd",
       "path": "docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md",
       "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "track:16-fdeworker-行业落地实战",
+      "name": "16 fdeworker 行业落地实战",
+      "type": "track",
+      "group": 17,
+      "val": 28,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/README.md",
+      "docCount": 12
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/README.md",
+      "name": "轨道目录",
+      "type": "doc",
+      "group": 17,
+      "val": 8,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/README.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md",
+      "name": "00 如何用 fdeworker 驱动项目",
+      "type": "doc",
+      "group": 17,
+      "val": 7,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/01-证券投资行业.md",
+      "name": "01 证券投资行业",
+      "type": "doc",
+      "group": 17,
+      "val": 6,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/01-证券投资行业.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md",
+      "name": "02 军工船舶制造科研院所",
+      "type": "doc",
+      "group": 17,
+      "val": 5,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md",
+      "name": "03 新能源汽车制造行业",
+      "type": "doc",
+      "group": 17,
+      "val": 4,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "id": "doc:docs/16-fdeworker行业落地实战/04-生物医药研发行业.md",
+      "name": "04 生物医药研发行业",
+      "type": "doc",
+      "group": 17,
+      "val": 4,
+      "color": "#fb7185",
+      "path": "docs/16-fdeworker行业落地实战/04-生物医药研发行业.md",
+      "trackId": "track:16-fdeworker-行业落地实战"
     }
   ],
   "links": [
@@ -1845,6 +1915,54 @@
     {
       "source": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md",
       "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md"
+    },
+    {
+      "source": "hub:fde",
+      "target": "track:16-fdeworker-行业落地实战"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/README.md"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md"
+    },
+    {
+      "source": "doc:docs/16-fdeworker行业落地实战/README.md",
+      "target": "doc:docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/01-证券投资行业.md"
+    },
+    {
+      "source": "doc:docs/16-fdeworker行业落地实战/00-如何用fdeworker驱动一个行业项目.md",
+      "target": "doc:docs/16-fdeworker行业落地实战/01-证券投资行业.md"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md"
+    },
+    {
+      "source": "doc:docs/16-fdeworker行业落地实战/01-证券投资行业.md",
+      "target": "doc:docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md"
+    },
+    {
+      "source": "doc:docs/16-fdeworker行业落地实战/02-军工船舶制造科研院所.md",
+      "target": "doc:docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md"
+    },
+    {
+      "source": "track:16-fdeworker-行业落地实战",
+      "target": "doc:docs/16-fdeworker行业落地实战/04-生物医药研发行业.md"
+    },
+    {
+      "source": "doc:docs/16-fdeworker行业落地实战/03-新能源汽车制造行业.md",
+      "target": "doc:docs/16-fdeworker行业落地实战/04-生物医药研发行业.md"
     }
   ]
 }

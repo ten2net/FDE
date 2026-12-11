@@ -28,6 +28,7 @@
 | 准备 FDE / FDSE 面试 | [面试全景](docs/04-面试通关/面试全景与公司对照.md) | 公司差异、系统设计、拆解面和行为面 |
 | 快速补齐 AI 概念 | [概念课程](docs/10-概念课程/README.md) | LLM、RAG、Agent、MLOps、Serving、安全和客户面 |
 | 学习 Palantir Ontology | [Ontology 文档](docs/14-Palantir-Ontology官方文档/README.md) | 中文索引、术语和官方文档离线阅读入口 |
+| 带 AI Agent 做行业落地 | [fdeworker 行业实战](docs/16-fdeworker行业落地实战/README.md) | 10 个行业按九步环节组织的可复制提问脚本 |
 
 ## 四周核心路径
 
@@ -65,6 +66,7 @@ Week 4  面试与现场操练        →  系统设计 / Decomposition / 客户�
 - [读懂 FDE 系列](docs/12-读懂FDE系列/README.md)：从岗位价值到客户交付的专题文章
 - [读懂 Ontology 系列](docs/13-读懂Ontology系列/README.md)：从数据中心走向决策中心
 - [Palantir Ontology 官方文档](docs/14-Palantir-Ontology官方文档/README.md)：中文索引、术语表和离线文档
+- [fdeworker 行业落地实战](docs/16-fdeworker行业落地实战/README.md)：带 AI Agent 进客户现场，按九步工作流拆解 10 个行业的提问脚本
 
 ## 你可以直接拿走的模板
 
