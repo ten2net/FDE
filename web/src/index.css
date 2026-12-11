@@ -228,6 +228,33 @@ body {
   border-top: 1px solid var(--color-line);
 }
 
+/* Mermaid 流程图 */
+.mermaid-block,
+.mermaid-fallback {
+  margin: 1.5em 0;
+  padding: 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.mermaid-block svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mermaid-fallback {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  text-align: left;
+}
+
 /* 动效 */
 .ticker-track {
   display: flex;

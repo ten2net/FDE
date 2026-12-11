@@ -65,8 +65,9 @@ export function AppShell({
       initializedRef.current = true
       return
     }
-    if (activeTab === 'article') return
     const url = new URL(window.location.href)
+    // 文章深链用 ?doc= 表示，不要额外写入 tab，避免污染 URL。
+    if (activeTab === 'article' || url.searchParams.has('doc')) return
     if (url.searchParams.get('tab') === activeTab) return
     url.searchParams.set('tab', activeTab)
     window.history.replaceState({}, '', url.toString())

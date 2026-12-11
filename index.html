@@ -18,8 +18,8 @@
 </head>
 <body>
   <div id="app">加载中…</div>
-  <!-- Docsify 暂不支持 Mermaid 异步渲染，官方文档锁定到 v9.3.0 -->
-  <script src="//cdn.jsdelivr.net/npm/mermaid@9.3.0/dist/mermaid.min.js"></script>
+  <!-- Mermaid 12：使用 mermaid.run() 异步渲染 pre.mermaid，兼容 Docsify SPA -->
+  <script src="//cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"></script>
   <script>
     (function () {
       var storedTheme = null;
@@ -32,8 +32,64 @@
       document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : preferredTheme;
     }());
 
-    var mermaidId = 0;
-    mermaid.initialize({ startOnLoad: false, securityLevel: 'loose' });
+    // Mermaid 主题跟随站点深浅主题；themeVariables 与 assets/custom.css 的色板对齐。
+    function fdeMermaidConfig() {
+      var dark = document.documentElement.dataset.theme === 'dark';
+      return {
+        startOnLoad: false,
+        securityLevel: 'loose',
+        theme: 'base',
+        themeVariables: dark ? {
+          background: '#102232',
+          primaryColor: '#153a44',
+          primaryTextColor: '#eff8f6',
+          primaryBorderColor: '#4ee2c5',
+          lineColor: '#8af5df',
+          secondaryColor: '#1b3042',
+          tertiaryColor: '#132a38',
+          textColor: '#eff8f6',
+          mainBkg: '#153a44',
+          nodeBorder: '#4ee2c5',
+          edgeLabelBackground: '#102232',
+          clusterBkg: '#132a38',
+          clusterBorder: '#4ee2c5',
+          titleColor: '#eff8f6',
+          fontFamily: 'DM Mono, ui-monospace, monospace'
+        } : {
+          background: '#ffffff',
+          primaryColor: '#e6f7f3',
+          primaryTextColor: '#0b1723',
+          primaryBorderColor: '#00a88f',
+          lineColor: '#007b71',
+          secondaryColor: '#eef5f4',
+          tertiaryColor: '#f4f7f8',
+          textColor: '#0b1723',
+          mainBkg: '#e6f7f3',
+          nodeBorder: '#00a88f',
+          edgeLabelBackground: '#ffffff',
+          clusterBkg: '#f4f7f8',
+          clusterBorder: '#00a88f',
+          titleColor: '#0b1723',
+          fontFamily: 'DM Mono, ui-monospace, monospace'
+        },
+        flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true },
+        sequence: { useMaxWidth: true },
+        gantt: { useMaxWidth: true }
+      };
+    }
+
+    mermaid.initialize(fdeMermaidConfig());
+
+    // Docsify 每次切换页面后重新渲染新插入的 Mermaid 块。
+    // mermaid.run() 会跳过已渲染标记（data-processed），无需重复清理。
+    window.fdeRenderMermaid = function () {
+      var nodes = document.querySelectorAll('.markdown-section pre.mermaid');
+      if (!nodes.length) return;
+      mermaid.initialize(fdeMermaidConfig());
+      mermaid.run({ nodes: nodes }).catch(function (error) {
+        console.warn('[FDE] Mermaid 渲染失败', error);
+      });
+    };
 
     window.FDEUI = {
       initialized: false,
@@ -98,6 +154,11 @@
             }
             this.setAttribute('aria-label', next === 'dark' ? '切换浅色模式' : '切换深色模式');
             this.title = next === 'dark' ? '切换浅色模式' : '切换深色模式';
+            // Mermaid 主题在渲染时固化到 SVG，切换主题后清除标记并重绘。
+            document.querySelectorAll('.markdown-section pre.mermaid[data-processed]').forEach(function (el) {
+              delete el.dataset.processed;
+            });
+            window.fdeRenderMermaid();
           });
         }
 
@@ -168,21 +229,21 @@
       },
       plugins: [function (hook) {
         hook.ready(function () { window.FDEUI.init(); });
-        hook.doneEach(function () { window.FDEUI.init(); });
+        hook.doneEach(function () {
+          window.FDEUI.init();
+          window.fdeRenderMermaid();
+        });
       }],
       markdown: {
         renderer: {
           code: function (code, lang) {
             if (lang === 'mermaid') {
-              try {
-                return (
-                  '<div class="mermaid">' +
-                  mermaid.render('mermaid-svg-' + mermaidId++, code) +
-                  '</div>'
-                );
-              } catch (error) {
-                return this.origin.code.apply(this, arguments);
-              }
+              // 官方推荐模式：输出 pre.mermaid，随后由 mermaid.run() 异步渲染为 SVG。
+              var escaped = code
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+              return '<pre class="mermaid">' + escaped + '</pre>';
             }
             return this.origin.code.apply(this, arguments);
           }

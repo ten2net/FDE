@@ -47,7 +47,7 @@ Markdown 文档本身无需构建，任意编辑器或 GitHub 预览即可。
 
 - `docs/00-导读` ~ `docs/14-Palantir-Ontology官方文档`：按编号组织的内容目录，编号即学习顺序/主题分组；`docs/templates/` 是可直接复制的模板；每个主题目录通常有 `README.md` 作为索引。
 - `_sidebar.md`：根 Docsify 侧边栏，同时是 `web/` 图谱数据的**唯一数据源**——`web/scripts/generate-graph.mjs` 解析其中的 `**轨道名**` 标题和 `* [标题](/docs/...)` 链接，生成 `knowledge-graph.json` 与 `track-stats.json`。新增/调整文档轨道必须同步更新此文件。
-- `index.html`：Docsify SPA 入口，`window.$docsify` 配置在此；主题、Mermaid（锁定 v9.3.0）、KaTeX、主题切换等脚本逻辑也在内联脚本中。
+- `index.html`：Docsify SPA 入口，`window.$docsify` 配置在此；主题、Mermaid、KaTeX、主题切换等脚本逻辑也在内联脚本中。Mermaid 用 v12 CDN：`markdown.renderer.code` 只输出 `<pre class="mermaid">`，由 `hook.doneEach` 调用 `mermaid.run()` 异步渲染为 SVG；不要在 renderer 里同步调用 `mermaid.render()`（v10+ 返回 Promise，会得到 `[object Promise]`）。主题切换时清除 `data-processed` 并重绘。
 - `references/sources.md`：全库引用总表。
 - `wechat-articles/`：把微信公众号文章转成 `docs/12-读懂FDE系列/` 与 `docs/13-读懂Ontology系列/` 离线文档的 Python 工具链（`fetch → extract → deepseek_pass → verify → publish_docs`）。成品发布到 `docs/`，工具本身留在此目录；`plan.md` 是待抓取链接清单，deepseek API key 走 `.env`（已 gitignore）。详见 `wechat-articles/README.md`。
 - `docs/superpowers/`：历史 spec/plan 文档，记录视觉刷新、Dashboard 等设计决策。
@@ -59,6 +59,7 @@ Markdown 文档本身无需构建，任意编辑器或 GitHub 预览即可。
 - 四个视图：`HomeView.tsx`（编辑式学习首页：hero、学习路径、轨道卡片）、`LibraryView.tsx`（手机端轨道横向 chip → 文档列表；PC 双栏）、`GraphView.tsx`（全屏图谱 + 轨道筛选）、`ArticleView.tsx`（阅读页：顶部阅读进度条、手机端底部目录抽屉、PC 端右侧 TOC、上/下篇）。文档正文由 `react-markdown` + `remark-gfm` 渲染；`ForceGraphPanel.tsx` 用 `react-force-graph-2d` 渲染知识图谱并按主题调整节点色。
 - `src/stores/dashboardStore.ts`：Zustand 状态（`activeTab`、选中节点/文档、搜索、最近文档），文档路径同步到 `?doc=...`、当前标签同步到 `?tab=...`。`src/stores/themeStore.ts`：深浅主题（缺省浅色，localStorage 持久化，支持 `?theme=` 覆盖）。
 - `src/hooks/useMediaQuery.ts`：响应式断点 hook。
+- `src/components/Mermaid.tsx`：Mermaid v12（npm 包）封装，`mermaid.render()` 异步生成 SVG，随主题重新渲染；`ArticleView` 通过 `react-markdown` 的 `pre` 组件覆写把 `language-mermaid` 代码块替换为该组件。注意：传给 `ReactMarkdown` 的 `components` 和 `remarkPlugins` 必须 `useMemo` 稳定引用，阅读进度条也要走 ref + rAF 直接写 DOM，否则滚动触发重渲染会让 Mermaid SVG 被清空重建、出现闪烁。
 - `src/lib/`：文档路径解析（`docPath.ts`，相对链接→仓库内路径）、目录提取、导航等纯函数，是测试覆盖的重点。
 - `src/types/graph.ts`：图谱与统计数据类型；`react-force-graph-2d.d.ts` 为无类型依赖的声明补丁。
 - 数据生成流水线：`generate-graph.mjs` 只取每条轨道前 6 篇作为图谱节点（其余仅进列表/统计）；`prepare-content.mjs` 把根目录 `docs/`、`pictures/` 复制进 `web/public/` 供运行时 fetch。这两个脚本读的是**仓库根目录**内容，不要对 `web/public/docs/` 直接编辑——它会被覆盖且已 gitignore。每次 build 都会重写 `src/data/*.json` 的 `generatedAt` 时间戳，如无内容变化可还原这两个文件。

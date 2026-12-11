@@ -9,6 +9,7 @@ import { contentUrl, resolveMarkdownAsset } from '../lib/paths'
 import { resolveDocLink } from '../lib/docPath'
 import { useDashboardStore } from '../stores/dashboardStore'
 import type { TrackStatsPayload } from '../types/graph'
+import { Mermaid } from './Mermaid'
 
 export function ArticleView({
   docPath,
@@ -25,9 +26,10 @@ export function ArticleView({
   const [loading, setLoading] = useState(true)
   const [activeHeading, setActiveHeading] = useState<string | null>(null)
   const [tocOpen, setTocOpen] = useState(false)
-  const [progress, setProgress] = useState(0)
   const articleRef = useRef<HTMLElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
   const headingCounter = useRef(0)
+  const scrollRafRef = useRef(0)
 
   const flatDocs = useMemo(() => flattenDocs(stats.tracks), [stats.tracks])
   const neighbors = useMemo(() => findDocNeighbors(flatDocs, docPath), [flatDocs, docPath])
@@ -42,7 +44,7 @@ export function ArticleView({
       setError(null)
       setActiveHeading(null)
       setTocOpen(false)
-      setProgress(0)
+      if (progressRef.current) progressRef.current.style.width = '0%'
     })
 
     fetch(contentUrl(docPath))
@@ -101,12 +103,20 @@ export function ArticleView({
     return () => observer.disconnect()
   }, [toc, loading, docPath])
 
+  // 直接写 DOM，不触发 React 重渲染——否则滚动时 Mermaid SVG 会被重建导致闪烁。
   const onScroll = () => {
-    const el = articleRef.current
-    if (!el) return
-    const max = el.scrollHeight - el.clientHeight
-    setProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 0)
+    if (scrollRafRef.current) return
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = 0
+      const el = articleRef.current
+      const bar = progressRef.current
+      if (!el || !bar) return
+      const max = el.scrollHeight - el.clientHeight
+      bar.style.width = `${max > 0 ? Math.min(1, el.scrollTop / max) * 100 : 0}%`
+    })
   }
+
+  useEffect(() => () => window.cancelAnimationFrame(scrollRafRef.current), [])
 
   const goTo = (doc: FlatDoc | null) => {
     if (!doc) return
@@ -124,10 +134,59 @@ export function ArticleView({
     setTocOpen(false)
   }
 
+  // 这些对象必须稳定，否则 react-markdown 会重建整棵组件树，Mermaid SVG 会被清空并重新渲染，产生闪烁。
+  const remarkPlugins = useMemo(() => [remarkGfm], [])
+  const markdownComponents = useMemo(
+    () => ({
+      pre: ({ children }: { children?: React.ReactNode }) => {
+        const child = Array.isArray(children) ? children[0] : children
+        const className =
+          child && typeof child === 'object' && 'props' in child
+            ? (child.props as { className?: string })?.className
+            : undefined
+        if (className?.includes('language-mermaid')) {
+          const code =
+            child && typeof child === 'object' && 'props' in child
+              ? (child.props as { children?: React.ReactNode }).children
+              : null
+          return <Mermaid chart={String(code ?? '').replace(/\n$/, '')} />
+        }
+        return <pre>{children}</pre>
+      },
+      h2: ({ children }: { children?: React.ReactNode }) => {
+        const item = toc[headingCounter.current++]
+        return <h2 id={item?.id} className="scroll-mt-6">{children}</h2>
+      },
+      h3: ({ children }: { children?: React.ReactNode }) => {
+        const item = toc[headingCounter.current++]
+        return <h3 id={item?.id} className="scroll-mt-6">{children}</h3>
+      },
+      a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
+        const path = href ? resolveDocLink(docPath, href) : null
+        if (path) {
+          const target = flatDocs.find((d) => d.path === path)
+          return (
+            <button type="button" className="text-brand underline underline-offset-2" onClick={() => openDoc(path, target?.trackId)}>
+              {children}
+            </button>
+          )
+        }
+        const externalHref = href?.startsWith('/docs/foundry/')
+          ? `https://www.palantir.com${href}`
+          : href
+        return <a href={externalHref} target="_blank" rel="noreferrer">{children}</a>
+      },
+      img: ({ src, alt }: { src?: string; alt?: string }) => (
+        <img src={resolveMarkdownAsset(docPath, src ?? '')} alt={alt ?? ''} />
+      ),
+    }),
+    [toc, docPath, flatDocs, openDoc],
+  )
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="h-0.5 w-full shrink-0 bg-line">
-        <div className="h-full bg-brand transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+        <div ref={progressRef} className="h-full bg-brand" style={{ width: '0%' }} />
       </div>
 
       <div className="mx-auto flex w-full min-h-0 max-w-[1200px] flex-1 gap-6 px-4 py-5 md:px-8 md:py-7">
@@ -168,33 +227,8 @@ export function ArticleView({
           ) : (
             <div className="markdown-body reader-body">
               <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  h2: ({ children }) => {
-                    const item = toc[headingCounter.current++]
-                    return <h2 id={item?.id} className="scroll-mt-6">{children}</h2>
-                  },
-                  h3: ({ children }) => {
-                    const item = toc[headingCounter.current++]
-                    return <h3 id={item?.id} className="scroll-mt-6">{children}</h3>
-                  },
-                  a: ({ href, children }) => {
-                    const path = href ? resolveDocLink(docPath, href) : null
-                    if (path) {
-                      const target = flatDocs.find((d) => d.path === path)
-                      return (
-                        <button type="button" className="text-brand underline underline-offset-2" onClick={() => openDoc(path, target?.trackId)}>
-                          {children}
-                        </button>
-                      )
-                    }
-                    const externalHref = href?.startsWith('/docs/foundry/')
-                      ? `https://www.palantir.com${href}`
-                      : href
-                    return <a href={externalHref} target="_blank" rel="noreferrer">{children}</a>
-                  },
-                  img: ({ src, alt }) => <img src={resolveMarkdownAsset(docPath, src ?? '')} alt={alt ?? ''} />,
-                }}
+                remarkPlugins={remarkPlugins}
+                components={markdownComponents}
               >
                 {markdown}
               </ReactMarkdown>
