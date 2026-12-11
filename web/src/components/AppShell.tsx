@@ -93,7 +93,7 @@ export function AppShell({
       {isMobile ? (
         <>
           <MobileHeader onSearch={() => setSearchOpen(true)} />
-          <main className="min-h-0 flex-1 overflow-hidden pb-[58px]">
+          <main className="min-h-0 flex-1 overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab + (selectedDocPath ?? '')}
@@ -101,7 +101,7 @@ export function AppShell({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="h-full"
+                className="h-full overflow-y-auto overflow-x-hidden overscroll-contain pb-[58px]"
               >
                 {view}
               </motion.div>
@@ -140,10 +140,12 @@ export function AppShell({
                     <X size={20} />
                   </button>
                 </div>
-                <LibraryView stats={stats} onOpenDoc={(path, trackId) => {
-                  handleOpenDoc(path, trackId)
-                  setSearchOpen(false)
-                }} />
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                  <LibraryView stats={stats} onOpenDoc={(path, trackId) => {
+                    handleOpenDoc(path, trackId)
+                    setSearchOpen(false)
+                  }} />
+                </div>
               </motion.div>
             ) : null}
           </AnimatePresence>

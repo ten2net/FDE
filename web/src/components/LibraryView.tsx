@@ -66,7 +66,7 @@ export function LibraryView({
         <div className={`${mobileTrack === '__tracks__' ? 'block' : 'hidden md:block'}`}>
           <div className="md:sticky md:top-4">
             <div className="mb-2 font-mono text-[10px] tracking-[0.16em] text-subtle">学习轨道</div>
-            <div className="flex gap-2 overflow-x-auto pb-2 md:max-h-[calc(100vh-200px)] md:flex-col md:overflow-y-auto md:pb-0">
+            <div className="grid grid-cols-2 gap-2 pb-2 sm:grid-cols-3 md:flex md:max-h-[calc(100dvh-200px)] md:flex-col md:overflow-y-auto md:pb-0">
               {filtered.map((track) => (
                 <button
                   key={track.id}
@@ -75,19 +75,19 @@ export function LibraryView({
                     setHighlightedTrack(track.id)
                     setMobileTrack(track.id)
                   }}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition md:w-full ${
+                  className={`flex min-w-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition md:w-full ${
                     activeTrack?.id === track.id
                       ? 'border-brand/40 bg-brand-soft text-brand'
                       : 'border-line bg-surface text-muted hover:border-brand/30 hover:text-ink'
                   }`}
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: track.color }} />
-                  <span className="truncate font-medium">{track.name}</span>
-                  <span className="ml-auto font-mono text-[10px] opacity-70">{track.docCount}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{track.name}</span>
+                  <span className="shrink-0 font-mono text-[10px] opacity-70">{track.docCount}</span>
                 </button>
               ))}
               {filtered.length === 0 ? (
-                <p className="py-6 text-center text-xs text-muted">没有匹配的轨道</p>
+                <p className="col-span-full py-6 text-center text-xs text-muted">没有匹配的轨道</p>
               ) : null}
             </div>
           </div>
