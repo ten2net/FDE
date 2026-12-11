@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T05:40:10.650Z",
+  "generatedAt": "2026-12-11T01:11:07.452Z",
   "nodes": [
     {
       "id": "hub:fde",
@@ -1029,6 +1029,76 @@
       "color": "#ffb454",
       "path": "docs/14-Palantir-Ontology官方文档/zh/ontology/ontology.md",
       "trackId": "track:14-palantir-ontology-官方文档"
+    },
+    {
+      "id": "track:15-fde企业ai落地实战手册-许良",
+      "name": "15 FDE企业AI落地实战手册（许良）",
+      "type": "track",
+      "group": 16,
+      "val": 28,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/README.md",
+      "docCount": 41
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/README.md",
+      "name": "中文版总览",
+      "type": "doc",
+      "group": 16,
+      "val": 8,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/README.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/00-前言.md",
+      "name": "前言 · AI 项目到底卡在哪里？",
+      "type": "doc",
+      "group": 16,
+      "val": 7,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/zh/00-前言.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/01-自序.md",
+      "name": "自序",
+      "type": "doc",
+      "group": 16,
+      "val": 6,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/zh/01-自序.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/02-版权页.md",
+      "name": "版权页",
+      "type": "doc",
+      "group": 16,
+      "val": 5,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/zh/02-版权页.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md",
+      "name": "第一部分 · FDE 到底是什么",
+      "type": "doc",
+      "group": 16,
+      "val": 4,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "id": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md",
+      "name": "第 1 章 · FDE 到底是什么——他对什么结果负责？",
+      "type": "doc",
+      "group": 16,
+      "val": 4,
+      "color": "#c4b5fd",
+      "path": "docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md",
+      "trackId": "track:15-fde企业ai落地实战手册-许良"
     }
   ],
   "links": [
@@ -1727,6 +1797,54 @@
     {
       "source": "doc:docs/14-Palantir-Ontology官方文档/Palantir-Foundry-Ontology-中文全集.md",
       "target": "doc:docs/14-Palantir-Ontology官方文档/zh/ontology/ontology.md"
+    },
+    {
+      "source": "hub:fde",
+      "target": "track:15-fde企业ai落地实战手册-许良"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/README.md"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/00-前言.md"
+    },
+    {
+      "source": "doc:docs/15-FDE企业AI落地实战手册-许良/README.md",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/00-前言.md"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/01-自序.md"
+    },
+    {
+      "source": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/00-前言.md",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/01-自序.md"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/02-版权页.md"
+    },
+    {
+      "source": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/01-自序.md",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/02-版权页.md"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md"
+    },
+    {
+      "source": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/02-版权页.md",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md"
+    },
+    {
+      "source": "track:15-fde企业ai落地实战手册-许良",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md"
+    },
+    {
+      "source": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/部引言.md",
+      "target": "doc:docs/15-FDE企业AI落地实战手册-许良/zh/一部-角色与边界/第01章-FDE到底是什么.md"
     }
   ]
 }

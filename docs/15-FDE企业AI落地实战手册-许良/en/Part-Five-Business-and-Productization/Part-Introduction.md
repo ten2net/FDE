@@ -1,0 +1,7 @@
+# Part Five · How Does This Business Actually Work?
+
+The first three parts covered getting the system built, stable, and adopted. This part comes back to the coldest question of all: what makes any of this a business, rather than a high-end outsourcing team?
+
+Four chapters work four sides of the same ledger: Chapter 19 works the master ledger — hiring FDEs is a company-level P&L decision, not a staffing decision, and if the big numbers don't add up, don't proceed; Chapter 20 works the per-deal ledger — behind the three pricing models (by the day, fixed scope, by result) sits a question of who carries the risk, and all three pricing formulas seen in the Chinese market anchor to numbers the customer can already verify on their own books; Chapter 21 works the curve — the Nth customer's customization volume has to decline, or gross margin, speed, and quality all degrade linearly with customer count, and propping the curve up with heroics is the most expensive fix there is; Chapter 22 works the mechanism — turning field experience into product capability is an interface that has to be deliberately engineered, and the FDE's job is to carry that experience back to the product team, functioning as the product's second customer.
+
+Written for managers deciding whether to build a forward-deployed team, and for founders already wrestling with the numbers: every chapter in this part might well conclude "don't do this" — that is the most valuable output these numbers can produce.
