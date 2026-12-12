@@ -6,7 +6,7 @@ import {
   MessageSquareText, ArrowLeft, ExternalLink, Copy, Check, Trophy, Flame,
   BrainCircuit, ListTree, Lightbulb, PanelRightClose, PanelRightOpen, Home, Star,
   TrendingUp, BatteryCharging, Dna, Cog, ShoppingCart, Zap, HeartPulse,
-  Landmark, Truck,
+  Landmark, Truck, Moon, Sun,
 } from 'lucide-react';
 import data from './data/industries.json';
 import { askAgent, STAGE_LABEL } from './agent.js';
@@ -23,6 +23,37 @@ const IndIcon = ({ id, size=22 }) => { const C = IND_ICON[id] || Layers3; return
 const IND_COLOR = { securities:'#0ea5e9', defense:'#475569', newenergy:'#16a34a', biopharma:'#7c3aed',
   discrete:'#d97706', retail:'#ec4899', energy:'#eab308', healthcare:'#14b8a6',
   government:'#2563eb', logistics:'#f97316' };
+
+// ---------- 响应式 / 主题 ----------
+function useMediaQuery(query) {
+  const [match, setMatch] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(query).matches : false
+  );
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const h = e => setMatch(e.matches);
+    setMatch(m.matches);
+    m.addEventListener('change', h);
+    return () => m.removeEventListener('change', h);
+  }, [query]);
+  return match;
+}
+
+// 主题：缺省浅色；localStorage 持久化；?theme= 覆盖
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    let saved = 'light';
+    try { saved = localStorage.getItem('fdekit_theme') || 'light'; } catch {}
+    const fromUrl = new URLSearchParams(window.location.search).get('theme');
+    return fromUrl === 'dark' || fromUrl === 'light' ? fromUrl : (saved === 'dark' ? 'dark' : 'light');
+  });
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('fdekit_theme', theme); } catch {}
+  }, [theme]);
+  const toggle = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+  return [theme, toggle];
+}
 
 // ---------- 持久化 hook ----------
 function usePersist(key, init) {
@@ -58,7 +89,7 @@ function mdToHtml(md) {
 }
 
 // ---------- 顶部导航 ----------
-function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent }) {
+function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent, theme, onToggleTheme }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -76,9 +107,47 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent 
             <Search size={15}/><span>全局检索 970+ 问题</span><kbd>⌘K</kbd>
           </button>
           <button className="agent-topbtn" onClick={onOpenAgent}><Bot size={15}/> 问 Agent</button>
+          <button className="theme-btn" onClick={onToggleTheme} aria-label="切换主题">
+            {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
+          </button>
         </div>
       </div>
     </header>
+  );
+}
+
+// 手机端顶部栏：品牌 + 当前标题 + 搜索 + 主题切换
+function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
+  const titles = { home:'行业工作台', wb:'行业工作台', practice:'模拟演练', progress:'学习进度' };
+  return (
+    <header className="mobile-header">
+      <button className="brand" onClick={onHome} aria-label="返回首页">
+        <span className="brand-mark"><BrainCircuit size={18}/></span>
+      </button>
+      <div className="mh-title"><b>FDE FieldKit</b><small>{titles[view] || '前台作战工具箱'}</small></div>
+      <button className="mh-btn" onClick={onSearch} aria-label="搜索"><Search size={17}/></button>
+      <button className={'mh-btn ' + (theme==='dark'?'on':'')} onClick={onToggleTheme} aria-label="切换主题">
+        {theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}
+      </button>
+    </header>
+  );
+}
+
+// 手机端底部导航：工作台 / 演练 / 进度 / Agent
+function BottomNav({ view, onHome, onPractice, onProgress, onAgent }) {
+  return (
+    <nav className="bottom-nav">
+      <button className={view==='home'||view==='wb'?'on':''} onClick={onHome}>
+        <Home size={20}/><span>工作台</span>
+      </button>
+      <button className={view==='practice'?'on':''} onClick={onPractice}>
+        <GraduationCap size={20}/><span>演练</span>
+      </button>
+      <button className={view==='progress'?'on':''} onClick={onProgress}>
+        <Trophy size={20}/><span>进度</span>
+      </button>
+      <button onClick={onAgent}><Bot size={20}/><span>Agent</span></button>
+    </nav>
   );
 }
 
@@ -315,7 +384,7 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
         {msgs.length===0 && <div className="agent-empty">
           <span><Sparkles size={26}/></span>
           <h4>我是你的 FDE 搭档</h4>
-          <p>在左侧选择一个问题，或直接向我提问行业落地、干系人沟通、合规红线等问题。</p>
+          <p>在工作台选择一个问题让我回答，或直接提问行业落地、干系人沟通、合规红线等问题。</p>
           <div className="agent-suggest">
             {['先上哪个价值场景最见效？','红线如何落到验收标准？','如何解释本体建模？'].map((s,i)=>(
               <button key={i} onClick={()=>submit({question:s,stage:'S1',answerPoints:[]}, curIndRef.current,{})}>{s}</button>
@@ -519,6 +588,8 @@ function GlobalSearch({ onClose, onJump }) {
 
 // ---------- 主应用 ----------
 export default function App() {
+  const isMobile = useMediaQuery('(max-width: 900px)');
+  const [theme, toggleTheme] = useTheme();
   const parseHash = () => {
     const h = window.location.hash.replace(/^#\/?/, '');
     if (h.startsWith('ind/')) return { view:'wb', id:h.slice(4) };
@@ -564,18 +635,39 @@ export default function App() {
   const pickInd = id=>{ setIndId(id); setPendingInd(INDS.find(i=>i.id===id)); setView('wb'); syncHash('wb', id); };
   const onAsk = (faq, indd, role)=>{ setPendingInd(indd); setAgentOpen(true); setTimeout(()=>agentAskRef.current?.(faq, indd, role),0); };
 
+  const content = (
+    <>
+      {view==='home' && <HomeView onPick={pickInd} stats={stats}/>}
+      {view==='wb' && ind && <Workbench ind={ind} onBack={goHome} onAsk={onAsk}
+        saved={saved} toggleSave={toggleSave} visited={visited} markVisited={markVisited}
+        onPractice={id=>{setIndId(id);setView('practice');}}/>}
+      {view==='practice' && <PracticeView onBack={goHome}/>}
+      {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history}/>}
+      {view==='wb' && !ind && <HomeView onPick={pickInd} stats={stats}/>}
+    </>
+  );
+
   return (
     <div className="app">
-      <TopBar view={view} setView={setView} onHome={goHome}
-              globalOpen={globalOpen} setGlobalOpen={setGlobalOpen} onOpenAgent={()=>setAgentOpen(true)}/>
-      <main>
-        {view==='home' && <HomeView onPick={pickInd} stats={stats}/>}
-        {view==='wb' && ind && <Workbench ind={ind} onBack={goHome} onAsk={onAsk}
-          saved={saved} toggleSave={toggleSave} visited={visited} markVisited={markVisited}
-          onPractice={id=>{setIndId(id);setView('practice');}}/>}
-        {view==='practice' && <PracticeView onBack={goHome}/>}
-        {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history}/>}
-      </main>
+      {isMobile ? (
+        <>
+          <MobileHeader view={view} onHome={goHome} onSearch={()=>setGlobalOpen(true)}
+                        theme={theme} onToggleTheme={toggleTheme}/>
+          <main className="mobile-main">{content}</main>
+          <BottomNav view={view}
+            onHome={goHome}
+            onPractice={()=>setView('practice')}
+            onProgress={()=>setView('progress')}
+            onAgent={()=>setAgentOpen(true)}/>
+        </>
+      ) : (
+        <>
+          <TopBar view={view} setView={setView} onHome={goHome}
+                  globalOpen={globalOpen} setGlobalOpen={setGlobalOpen} onOpenAgent={()=>setAgentOpen(true)}
+                  theme={theme} onToggleTheme={toggleTheme}/>
+          <main>{content}</main>
+        </>
+      )}
       <AgentPanel open={agentOpen} setOpen={setAgentOpen} askRef={agentAskRef} defaultIndustry={pendingInd}/>
       {globalOpen && <GlobalSearch onClose={()=>setGlobalOpen(false)} onJump={pickInd}/>}
     </div>
