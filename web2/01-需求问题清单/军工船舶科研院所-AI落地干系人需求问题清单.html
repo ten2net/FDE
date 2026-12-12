@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>军工船舶科研院所 · AI落地干系人需求问题清单</title>
+<style>
+:root{
+  --bg:#eef2f7; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --navy:#0f2a4a; --accent:#2563eb; --shadow:0 6px 20px rgba(15,42,74,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+header{background:linear-gradient(135deg,#0f2a4a,#1e4d7b);color:#fff;padding:34px 0 30px;box-shadow:0 4px 18px rgba(15,42,74,.25)}
+header .wrap{padding-bottom:0}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+.sub{color:#cfe0f5;font-size:14px;margin:0 0 18px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 16px;font-size:13px}
+.stat b{font-size:20px;margin-right:4px;color:#fff}
+.note{background:#fff8e6;border-left:4px solid #d97706;padding:10px 14px;border-radius:6px;font-size:13px;color:#7c5314;margin-top:16px}
+.panel{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-top:24px}
+.panel h2{font-size:18px;margin:0 0 14px;padding-left:10px;border-left:4px solid var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;color:#fff;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar select,.toolbar input{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;background:#fff;color:var(--ink)}
+.toolbar input{flex:1;min-width:180px}
+.btn{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
+.btn:hover{background:#eef2f7}
+.counter{font-size:13px;color:var(--muted);margin-left:auto}
+.dept{margin-top:30px}
+.dept>h2{font-size:20px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.dept>h2 span{background:var(--navy);color:#fff;font-size:12px;border-radius:6px;padding:2px 8px}
+.dept-desc{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.role{background:var(--card);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.role-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer}
+.role-head h3{margin:0;font-size:16px;color:var(--navy)}
+.role-head .focus{font-size:12.5px;color:var(--muted);margin-top:4px;max-width:820px}
+.toggle{font-size:12px;color:var(--accent);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#f8fafc;color:#475569;font-weight:600;font-size:12px;position:sticky;top:0}
+td.idx{width:34px;color:#94a3b8;text-align:center}
+td.stage{width:118px;white-space:nowrap}
+td.need{width:40%}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+.hidden{display:none !important}
+.stage-tag{font-size:11px;color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.stage-name{font-size:11px;color:#64748b;margin-left:5px}
+.xview td:first-child{white-space:nowrap;font-weight:600;color:var(--navy)}
+.empty{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:760px){.counter{margin-left:0;width:100%}th,td{padding:7px 8px;font-size:12px}td.need{width:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>军工船舶制造科研院所 · AI 项目落地干系人需求与问题清单</h1>
+  <p class="sub">气隙私有化 + 图纸/标准/工艺知识库场景 · 按部门与岗位分类 · 覆盖 AI 落地九阶段</p>
+  <div class="badges">
+    <div class="stat"><b>11</b> 个部门</div>
+    <div class="stat"><b>22</b> 个岗位</div>
+    <div class="stat"><b>220</b> 条需求/问题</div>
+    <div class="stat"><b>9</b> 个落地阶段</div>
+  </div>
+  <div class="note">合规声明：基于脱敏教学案例生成，不含具体涉密项目/数据；涉及现场网络、密级、介质的具体参数一律标 [需确认]，按客户保密规定执行。</div>
+</div></header>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>落地阶段图例</h2>
+    <div class="legend"><span class="chip" style="background:#2563eb">S1 客户画像</span><span class="chip" style="background:#7c3aed">S2 需求拆解</span><span class="chip" style="background:#0891b2">S3 方案生成</span><span class="chip" style="background:#059669">S4 技术选型</span><span class="chip" style="background:#d97706">S5 落地实施</span><span class="chip" style="background:#dc2626">S6 POC与验收</span><span class="chip" style="background:#db2777">S7 交付上线</span><span class="chip" style="background:#65a30d">S8 ROI度量</span><span class="chip" style="background:#4f46e5">S9 推广扩量</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>筛选与检索</h2>
+    <div class="toolbar">
+      <select id="deptSel"><option value="">全部部门</option><option value="设计所">设计所</option><option value="工艺所">工艺所</option><option value="生产车间">生产车间</option><option value="质量管理">质量管理</option><option value="图档资料">图档资料</option><option value="保密办">保密办</option><option value="信息化处">信息化处</option><option value="科研管理">科研管理</option><option value="所领导">所领导</option><option value="教育培训">教育培训</option><option value="财务">财务</option></select>
+      <select id="stageSel"><option value="">全部阶段</option><option value="S1">S1 客户画像</option><option value="S2">S2 需求拆解</option><option value="S3">S3 方案生成</option><option value="S4">S4 技术选型</option><option value="S5">S5 落地实施</option><option value="S6">S6 POC与验收</option><option value="S7">S7 交付上线</option><option value="S8">S8 ROI度量</option><option value="S9">S9 推广扩量</option></select>
+      <input id="search" type="text" placeholder="搜索需求、问题、岗位关键词…">
+      <button class="btn" id="reset">重置</button>
+      <span class="counter" id="counter"></span>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="panel">
+    <h2>阶段交叉视角：同一阶段，不同岗位的关注侧重点</h2>
+    <table class="xview"><thead><tr><th>阶段</th><th>该阶段共性关注</th><th>典型发声岗位</th></tr></thead>
+    <tbody><tr><td>S1 客户画像</td><td>谁用/谁买单/谁审批/谁阻挠；保密办一票否决是否单列；找出≥3个带频率与痛点的场景。</td><td>设计所所长、型号总师、资深设计员、保密办主任、信息化处主任、分管副所长</td></tr><tr><td>S2 需求拆解</td><td>把目标写成 X→Y；找出现状耗时与用错版本后果基线；梳理数据源与密级；书面确认非目标。</td><td>结构设计师、电气设计师、工艺所所长、标准化工程师、图档管理员、财务处处长</td></tr><tr><td>S3 方案生成</td><td>先本体后数据源；密级作为一等属性；动作只读/生成草稿不自动发布；越权检测入架构。</td><td>设计所所长、型号总师、标准化工程师、质量处长、保密办主任、教育培训主管</td></tr><tr><td>S4 技术选型</td><td>复杂度是成本；显存/KV Cache/吞吐公式推导；≥100条真实问答A/B；小模型+规则优先。</td><td>信息化处主任、资深设计员、结构设计师、电气设计师、工装工程师</td></tr><tr><td>S5 落地实施</td><td>离线部署命令清单与校验和；OOM/NCCL/乱码排障；强制过滤与审计留痕；5分钟回滚预案。</td><td>气隙运维管理员、保密管理员、信息化处主任、图档管理员、车间主任</td></tr><tr><td>S6 POC与验收</td><td>Context Recall≥0.80、Faithfulness≥0.85；越权=0、审计完整率=100% 一票否决；无P0。</td><td>质量处长、保密办主任、标准化工程师、科研处处长、财务处处长</td></tr><tr><td>S7 交付上线</td><td>5%→25%→50%→100%灰度；四条告警；版本可追溯；实测运行基线。</td><td>型号总师、气隙运维管理员、信息化处主任、车间主任、班组长</td></tr><tr><td>S8 ROI度量</td><td>三维度齐全；隐性成本计入；不外推、保守打折；单价全部标[需确认]。</td><td>财务处处长、分管副所长、科研处处长、设计所所长、质量处长</td></tr><tr><td>S9 推广扩量</td><td>采纳率为主指标；培训/反馈/激励；区分可复用能力与必须重做的密级规则与介质流程。</td><td>设计所所长、教育培训主管、信息化处主任、图档管理员、车间主任</td></tr></tbody></table>
+  </div>
+
+  <footer>本清单为基于公开教学案例的角色模拟，用于需求调研与干系人访谈准备；量化指标为教学值，落地须以现场确认为准。</footer>
+</div>
+
+<script id="roleData" type="application/json">[{"dept":"设计所","desc":"型号研制与图纸设计的核心使用方，痛点集中在标准检索、图纸版本辨析与设计复用。","roles":[{"name":"设计所所长","focus":"把关先做哪个场景、方案范围与资源投入，对型号研制节点的交付负责。","items":[["S1","需要先给出能不能做、先做哪个场景的判断与代价","四个价值场景（标准检索/图纸复用/工艺问答/新人培训）里，先上哪个最能在型号研制周期内见效？"],["S1","决策链需覆盖使用、买单、审批、保密、IT 五类角色","保密办在本项目中是否拥有一票否决权，画像卡是否需要为其单列？"],["S2","把业务目标量化为 X→Y（标准查询 20min→≤3min）","查询耗时基线由谁统计、样本量多大才可信？"],["S2","明确非目标：不上公网 API、不联网问答、不替代涉密审批","若业务部门坚持接外部大模型求更聪明，用什么替代路径说服？"],["S3","方案须支持历史图纸与设计案例复用","复用率提升如何定义口径，按图号还是按型号统计？"],["S3","方案需先做本体建模再接数据源","型号/图纸/标准/零部件/工艺规程/版本六类对象的边界由谁确认？"],["S4","选型遵循复杂度是成本原则","能否用小模型+规则满足检索，而不上重型 Agent？"],["S6","POC 3–4 周要给出可签字锁定的成功标准","双方（含保密办）如何签字，标准冻结后能否修改？"],["S8","ROI 按成本节省/收入增长/质量提升三维度","型号研制周期缩短如何谨慎折算，避免夸大？"],["S9","规划从一个所扩到其他单位的路径","哪些能力可复用（本体/离线包/审计组件），哪些必须重做（密级规则/介质流程）？"]]},{"name":"型号总设计师","focus":"对图纸版本正确性与设计依据的可追溯性负最终技术责任。","items":[["S1","典型场景按价值排序要反映型号研制实际","图纸版本混乱导致的设计返工，一年约造成多少工时损失[需确认]？"],["S2","用错版本图纸的失败代价须建立基线","历史上是否发生过用错版本导致返工或报废，后果如何量化？"],["S2","梳理数据来源与各自密级","图纸管理系统里的历史型号图纸分别是什么密级，哪些含敏感信息？"],["S3","定义图纸→型号、图纸→版本的链接关系","一个图号多版本并存时系统默认返回哪个版本，依据是什么？"],["S3","动作限定为只读/生成草稿，不自动发布","生成的技术问答草稿是否需主任设计师签字才可作为设计依据？"],["S4","CAD/扫描件的文字与表格解析","老图纸扫描件表格识别准确率不足时会不会误读关键尺寸？"],["S5","写操作需权限校验与审计留痕","设计员引用历史图纸生成新方案时，系统如何记录引用溯源？"],["S6","设计版本辨析测试场景","应拒答场景如何设计，比如问到已作废标准时系统应如何处理？"],["S7","灰度放量权限","5%→25%→50%→100% 每一步由谁批准放量？"],["S8","设计复用率提升的收益折算","复用率提升带来的工时节省单价如何确定[需确认]？"]]},{"name":"结构设计师","focus":"日常高频检索标准与图纸，关注检索精度、权限边界与响应体验。","items":[["S1","查标准/图纸靠老师傅记忆的痛点","我日常找一份标准平均花多久，这个基线怎么测？"],["S2","需求写成 7 节文档且 Must-have 含密级隔离/全量审计/离线部署","密级权限隔离对我日常使用会不会造成额外审批负担？"],["S2","成功标准含越权可见=0","若我所在项目组无权查看某型号图纸，系统会怎么拒绝我？"],["S3","属性用枚举/正则约束（图号/标准号/版本/生效日期/密级）","标准号格式五花八门，正则覆盖不全会不会漏检？"],["S3","密级作为一等属性","同一份图纸不同章节密级不同，系统能否按段落级过滤？"],["S4","切块策略","图纸按图幅切块还是按部件切块，哪种更利于我精确引用？"],["S5","OOM/NCCL 失败/扫描件乱码排障","系统卡住或返回乱码时，我如何快速判断是否可继续使用？"],["S6","引用正确率/Context Recall/Faithfulness","阈值 Context Recall≥0.80、Faithfulness≥0.85 对我够不够用？"],["S7","超时 30s 降级与 HITL","回答超时降级成人工后，我的问题会不会丢失？"],["S9","采纳率作为主指标","如果我仍习惯问老师傅，系统如何度量不用反而别扭？"]]},{"name":"电气/系统设计师","focus":"关注标准时效性与跨型号追溯，对系统给出的标准版本准确性敏感。","items":[["S1","标准规范快速检索是第一价值场景","电气标准更新频繁，系统如何保证返回的是最新生效版本？"],["S2","用错标准的后果基线","引用作废标准导致的设计错误如何统计与定级？"],["S2","非目标含不做联网问答","我需要但系统里没有的最新标准怎么办，能否明确标注[需确认]？"],["S3","定义标准→零部件链接","跨型号的标准引用关系能否完整追溯？"],["S3","不确定性环节走 HITL","置信度低时转人工，人工是谁、响应时限是多少？"],["S4","模型尺寸与显存/吞吐","电气图纸符号密集，OCR/解析对显存的要求会不会拖慢响应？"],["S5","每步验证命令与预期输出","系统升级后如何快速验证我常用的检索功能没坏？"],["S6","安全红线：越权命中=0、审计完整率=100%","这两项作为一票否决，若 POC 未达标项目是否直接停止？"],["S7","监控告警：TTFT P99/显存/队列+越权尝试+审计完整率","告警误报太多会不会干扰我对系统状态的判断？"],["S8","隐性成本计入","培训、运维这些隐性成本如何算进 ROI？"]]},{"name":"资深设计员（老师傅）","focus":"掌握隐性经验知识，既是关键知识源也是系统采纳的最大不确定因素。","items":[["S1","知识随人流失的痛点","我脑子里的经验怎么变成系统可用的知识，需要我做多少整理？"],["S1","新员工上手慢","系统能否把我的经验沉淀成新人培训助手的内容？"],["S2","当前找图纸/标准的方式","我习惯翻纸质档案，让我改用系统最大的顾虑是什么？"],["S2","失败代价","系统给出错误引用会不会误导新人，责任如何界定？"],["S3","生成内部技术问答草稿","我的经验被系统引用时能否标注来源是我，便于追溯？"],["S4","复杂度是成本","系统别太复杂，我更想要搜关键词直接出答案，而不是跟 AI 多轮对话。"],["S5","权限校验与审计留痕","我调阅高密级历史图纸的操作会被记录吗，记录我能否查看？"],["S6","测试场景含应拒答","新人问超出其权限的内容，系统要怎么回答才不泄密？"],["S7","5 分钟回滚","系统更新出问题时回滚期间我的工作会不会中断？"],["S9","培训含保密要求","作为导师，培训新人使用系统时我要讲哪些保密红线？"]]},{"name":"标准化工程师","focus":"标准库的版本与受控状态负责人，决定标准数据的可用性口径。","items":[["S1","标准库版本多、口径不一","标准库里同一标准存在多少历史版本，哪个是现行有效版[需确认]？"],["S2","数据来源及密级","标准库、共享盘、地方 Excel 里的标准哪些属于受控文件？"],["S2","成功标准 X→Y","标准查询准确率目标定多少，误判现行版本的容忍度是多少？"],["S3","属性约束：标准号用标准编码、版本与生效日期用专用字段","生效日期与废止日期如何同时建模？"],["S3","本体建模：标准→零部件","标准与零部件的映射关系由谁维护、多久更新一次？"],["S4","小模型+规则能否满足检索","标准号是结构化编码，是否可用规则精确匹配而不依赖大模型？"],["S5","介质导入导出符合保密流程","标准库数据导入气隙环境时校验和怎么生成与比对？"],["S6","越权用例入验收","作废/受控标准的可见性如何测试？"],["S7","版本可追溯","标准数据版本更新后，历史引用能否追溯到当时的版本？"],["S8","质量提升折算","用错标准次数下降如何估算，基线数据从哪来？"]]}]},{"dept":"工艺所","desc":"连接设计与生产的工艺技术方，关注工艺文件版本一致性与下发受控。","roles":[{"name":"工艺所所长","focus":"对工艺文件问答场景的价值与投产节奏负责。","items":[["S1","工艺文件问答是第三价值场景","工艺文件版本混乱对生产的影响有多大？"],["S1","谁用、谁买单、谁审批","工艺所作为使用方，预算由谁出、审批走哪条线？"],["S2","业务目标量化","工艺文件查询从平均多久降到多久算达标？"],["S2","物理隔离下模型权重与工具怎么进内网","介质登记流程由工艺所配合还是信息化处主导？"],["S3","工艺→图纸链接","工艺规程与图纸版本如何保持一致？"],["S3","动作只读/生成草稿不自动发布","生成的工艺问答草稿能否直接下发车间？"],["S4","图纸/扫描件解析","工艺卡片里的表格和手写字能否识别？"],["S6","POC 测试场景覆盖工艺问答","工艺场景的评测集由谁出、准备多少条？"],["S8","ROI 三维度","工艺问答带来的效率提升如何折算成工时？"],["S9","推广到其他所","工艺数据口径不统一，跨所推广时如何处理？"]]},{"name":"工艺规程工程师","focus":"编制作业指导书的直接使用者，关注工艺数据的结构化与防幻觉。","items":[["S1","工艺文件查找靠记忆","我编工艺规程时找参考工艺平均要多久？"],["S2","当前怎么找工艺文件","共享盘里散落的 Excel 工艺卡如何纳入统一检索？"],["S2","用错版本工艺的后果","引用旧版工艺导致的返工如何记录？"],["S3","工艺规程作为核心对象","工艺规程的版本/生效日期/适用型号属性怎么定义？"],["S3","属性用枚举/正则约束","工艺编号格式各车间不统一，如何归一化？"],["S4","切块策略","工艺规程按工序切块还是按卡片切块更利于问答？"],["S5","写操作权限校验与审计","我修改工艺规程草稿时系统如何留痕？"],["S6","Faithfulness≥0.85","系统生成的工艺问答会不会编造不存在的工序？"],["S7","超时 30s 降级","询问复杂工艺时超时降级后怎么办？"],["S9","采纳率度量","若我仍翻纸质工艺卡，系统如何发现并干预？"]]},{"name":"工装/数控编程工程师","focus":"复用历史工装与数控程序的设计成果，关注案例检索精度。","items":[["S1","历史工装设计案例复用","复用历史工装设计约能省多少设计时间？"],["S2","当前检索方式","数控程序与工装图纸分散在哪些系统，各自的找到率是多少？"],["S2","用错版本后果","用错工装/程序版本是否造成过设备或质量事故？"],["S3","零部件/工装实体建模","工装与零部件、机床的关联关系如何建？"],["S3","只读/草稿不自动发布","系统推荐的数控程序草稿如何进入受控审批？"],["S4","图纸解析准确率","老工装图纸线条复杂，解析结果能否可用？"],["S5","验证命令与预期输出","每次系统升级我怎么确认常用案例检索仍准确？"],["S6","引用正确率","工装案例的答案引用如何验证来源正确？"],["S7","灰度范围","能否先在数控班组小范围试用来降低风险？"],["S8","复用收益折算","工装设计复用节省的工时单价如何定[需确认]？"]]}]},{"dept":"生产车间","desc":"工艺文件的最终执行方，关注现场可用性与误用风险。","roles":[{"name":"车间主任","focus":"对现场作业指导的正确性与停工风险负责。","items":[["S1","工艺文件问答到现场的落地价值","车间现场查工艺文件当前最耗时的是哪个环节？"],["S1","使用 vs 买单 vs 审批","车间是否参与需求评审还是被动接受？"],["S2","失败代价","现场按错误工艺作业导致质量事故的责任如何界定？"],["S2","现场终端与权限","车间终端如何按密级与工种限制可见内容？"],["S3","生成问答草稿不下发","现场看到的工艺问答是否必须标注仅供参考、以受控文件为准？"],["S4","复杂度是成本","一线工人能否用自然语言直接问，而不需要培训复杂操作？"],["S5","部署与验证","车间终端部署后如何快速验证权限隔离生效？"],["S6","POC 覆盖常态检索","现场高频问题能否作为 POC 的真实测试样本？"],["S7","灰度与回滚","灰度期间系统不可用时现场如何回到纸质作业？"],["S9","推广与培训","车间操作工的培训与考核如何组织？"]]},{"name":"班组长/生产调度员","focus":"现场直接提问者，关注答案能否快速指导作业且不含过时信息。","items":[["S1","现场找标准/工艺的耗时","我排产时查一份工艺卡平均要多久？"],["S2","找到率与用错版本的后果","以前是否发生过按旧版工艺生产导致返工？"],["S2","密级与权限边界","不同班组能看到哪些图纸，如何避免越权？"],["S3","版本与生效日期字段","系统返回时能否显式标注版本与生效日期？"],["S3","应拒答行为","问到未受控内容时系统如何明确拒绝？"],["S4","响应速度","现场网络与算力下多久响应算可接受？"],["S5","乱码/OOM 排障","终端报错时我怎么判断是系统问题还是操作问题？"],["S6","正确性指标","答案错了会不会影响生产，如何快速反馈纠错？"],["S7","超时降级","问问题超时后会不会耽误现场作业？"],["S9","采纳率","我更相信老师傅口述，系统如何让我愿意用？"]]}]},{"dept":"质量管理","desc":"质量数据的产生与监督方，关注审计留痕与可追溯性。","roles":[{"name":"质量检验处处长","focus":"对质量事故追溯与审计证据链完整性负责。","items":[["S1","质量提升作为价值维度","用错标准/版本导致的质量问题一年有多少起[需确认]？"],["S2","审计字段完整率=100%","审计日志需要包含哪些字段才能满足质量追溯要求？"],["S2","失败代价","无留痕的操作在质量事故追责时后果是什么？"],["S3","动作与审计","系统生成的问答草稿能否作为质量记录的证据？"],["S3","越权检测入架构","越权访问不仅要流程约束，架构层如何强制？"],["S4","审计字段清单","request_id/timestamp/model_version/prompt_hash/置信度/是否人工介入是否够？"],["S5","写操作权限与审计","所有访问按保密规定留痕，字段如何保证齐全？"],["S6","审计完整率一票否决","审计缺字段时是否直接判 POC 失败？"],["S7","越权尝试告警","发现越权事件后的取证与上报流程是什么？"],["S8","质量收益折算","质量事故下降如何谨慎折算成财务收益？"]]}]},{"dept":"图档资料","desc":"图纸/标准/工艺数据的归口管理者，是数据治理与本体建模的关键输入方。","roles":[{"name":"图档/资料管理员","focus":"对资料完整性、版本受控与介质进出台账负责。","items":[["S1","资料分散在图纸系统/标准库/共享盘/地方 Excel","各系统的资料总量、密级分布与重复率大概是多少？"],["S1","谁用谁买单谁审批","资料整理的工作量由哪个部门承担、计入谁的成本？"],["S2","数据来源及敏感信息","哪些资料含敏感信息，哪些可进入知识库范围？"],["S2","介质登记","资料导入气隙环境的介质登记流程具体怎么走？"],["S3","本体四件套","型号/图纸/标准/零部件/工艺/版本的实体由谁定义与维护？"],["S3","属性约束","图号/标准号的历史命名规则能否整理成正则库？"],["S4","离线组件清单","权重/镜像/依赖包如何做完整性校验与版本锁定？"],["S5","介质导入导出台账","每次导入导出如何与保密流程对账？"],["S7","版本可追溯可回滚","资料更新后能否追溯到历史版本并支持回滚？"],["S9","跨单位推广","资料整理规范哪些可复用、哪些必须按新单位重做？"]]}]},{"dept":"保密办","desc":"一票否决的关键审批方，关注涉密数据不出域与全程审计。","roles":[{"name":"保密办主任","focus":"对项目合规红线拥有一票否决权，是决策链中必须单列的角色。","items":[["S1","保密办是否一票否决","决策链里保密办的角色必须在画像卡单列。"],["S1","硬约束：数据不出域/介质管控/全程审计","三条硬约束是否写进需求文档的 Must-have？"],["S2","失败代价","涉密内容越权可见、操作无留痕的后果与兜底要求是什么？"],["S2","书面确认非目标","联网/外发/未登记介质写入非目标并可一票否决，是否认可？"],["S3","密级作为一等属性","密级枚举值怎么定义，密级变更流程如何走？"],["S3","越权检测入架构","不能只靠流程约束，架构层如何强制过滤？"],["S4","审计字段","request_id/timestamp/model_version/prompt_hash/置信度/是否人工介入字段够不够？"],["S5","所有访问按保密规定留痕","审计日志保存在哪、保存多久、谁能查阅？"],["S6","越权=0、审计=100% 一票否决","保密办如何参与签字与验收？"],["S7","越权尝试实时告警","发现越权事件后的处置流程与上报路径是什么？"]]},{"name":"涉密系统保密管理员","focus":"负责涉密信息系统与介质的日常管控和技术落实。","items":[["S1","独立网段物理隔离","系统部署在哪个网段、与互联网如何物理隔离[需确认]？"],["S2","模型权重与工具进内网","介质登记与审批流程具体怎么执行？"],["S2","涉密分级","系统可处理的数据密级上限是什么，超密级数据如何处理？"],["S3","tenant/密级标签强制过滤","过滤逻辑在存储层还是检索层实现，谁有权配置？"],["S3","审计字段完整性","每个字段的采集点在哪，会不会漏采？"],["S4","离线介质完整性校验","校验和算法与比对流程怎么定？"],["S5","权限隔离配置说明","配置变更如何审批与留痕？"],["S6","安全红线表","P0 安全事件怎么定义，触发即失败如何落实？"],["S7","回滚预案","5 分钟回滚过程是否也全程留痕？"],["S9","培训含保密要求","用户培训中必须讲哪些保密条款？"]]}]},{"dept":"信息化处","desc":"离线私有化环境的建设与运维方，是技术方案落地与稳定运行的技术兜底。","roles":[{"name":"信息化处主任","focus":"对离线架构、算力规划与运维接手负责，是买单/实施链条的 IT 角色。","items":[["S1","IT 与 AI 能力现状","现有 IT 团队规模与 AI 能力能否支撑离线运维？"],["S1","决策链中 IT 角色","信息化处在买单/审批/实施中分别承担什么？"],["S2","上线后谁运营","信息化处与设计所/保密办的接口人分别是谁？"],["S2","离线部署约束","无云弹性前提下硬件资源怎么规划[需确认]？"],["S3","架构默认值","≥0.90 自动/0.70–0.90 人工复核/\u003c0.70 人工/超时 30s 降级是否合理？"],["S4","显存与吞吐公式推导","硬件价格与模型吞吐标[需确认]，选型依据怎么复核？"],["S4","禁止跨机 TP、单卡放不下先量化","现有 GPU 资源能否满足，是否需要采购？"],["S5","部署步骤+命令清单+回滚预案","交接文档如何做到可复现？"],["S6","性能对比表","QPS/延迟/成本基线怎么测？"],["S7","运行基线","四条告警+越权/审计监控+版本追溯如何落地到运维体系？"]]},{"name":"气隙系统运维/网络管理员","focus":"负责气隙网络、离线介质与 GPU 服务的稳定运行。","items":[["S1","气隙网络拓扑","独立网段范围与边界设备怎么界定[需确认]？"],["S2","介质管控","U 盘/移动介质登记台账如何与 IT 系统对接？"],["S2","离线环境组件清单","权重/镜像/依赖包版本如何锁定与保管？"],["S3","存储层与检索层强制过滤","网络层如何确保数据无法外发？"],["S4","显存/KV Cache/吞吐","显存监控与容量规划指标有哪些？"],["S5","常见故障排查","OOM/NCCL 失败//dev/shm 过小如何快速定位？"],["S5","验证命令与预期输出","运维手册怎么沉淀以便交接？"],["S6","压测","vLLM benchmark + k6/Locust 在离线环境怎么跑？"],["S7","灰度放量","maxUnavailable:0+maxSurge:1，readiness 延迟≥模型加载时间怎么配？"],["S7","回滚演练","5 分钟回滚怎么演练、多久演练一次？"]]}]},{"dept":"科研管理","desc":"科研项目的计划与协调方，掌控里程碑、验收与预算归口。","roles":[{"name":"科研处处长","focus":"掌控项目里程碑、验收组织与跨部门协调。","items":[["S1","型号研制周期紧","项目时间窗怎么排，POC 3–4 周能否接受？"],["S1","谁买单","项目预算归口科研处还是所领导？"],["S2","业务目标与型号 KPI 对齐","知识库项目如何支撑型号研制节点？"],["S2","数据基础","各型号资料完整度如何，缺资料怎么办？"],["S3","路线图","M1 数据梳理/M2 离线 POC/M3 小范围灰度/M4 扩量的里程碑怎么定？"],["S3","退出条件","每个阶段的退出条件怎么定义与验收？"],["S4","A/B 设计","≥100 条真实技术问答样本的 A/B 怎么组织？"],["S6","双方签字锁标准","科研处如何组织签字与冻结标准？"],["S8","ROI 公式","ROI=(月度人力节省+额外收入−AI 总成本)/AI 总成本，参数谁提供？"],["S9","跨所推广","推广决策机制与优先级怎么定？"]]},{"name":"型号项目经理","focus":"在具体型号项目中推动使用，关注与项目节点的协同。","items":[["S1","典型场景按价值排","我项目里最痛的是标准检索还是图纸复用？"],["S2","每个场景当前怎么完成","项目组查资料平均耗时怎么测？"],["S2","用错版本后果","项目里是否发生过版本错误，影响如何？"],["S3","本体对象边界","型号/图纸/标准/零部件关系由项目组确认？"],["S3","生成草稿不自动发布","项目组生成的问答草稿如何纳入受控流程？"],["S4","解析准确率","老型号图纸扫描件质量差会不会影响项目使用？"],["S5","系统上线与项目节点冲突","部署实施怎么避开型号关键节点？"],["S6","测试场景","项目真实问题能否作为评测集？"],["S7","灰度范围","先在我这个型号项目组试用是否可行？"],["S8","收益折算","项目级工时节省怎么统计？"]]}]},{"dept":"所领导","desc":"项目发起与最终决策层，关注投入产出与战略价值。","roles":[{"name":"分管科研副所长（发起人/买单决策人）","focus":"拍板是否立项、红线是什么、何时全所推广。","items":[["S1","能不能做、先做哪个场景","请给结论先行的判断与代价。"],["S1","一票否决条件确认","数据不出域+介质管控+全程审计是否作为项目红线？"],["S2","成功标准书面化","X→Y 目标含越权=0、审计完整率 100%，是否接受？"],["S2","预算边界","离线硬件、介质管理、运维的预算上限[需确认]？"],["S3","方案范围","先做知识库问答，还是同时覆盖本体建模？"],["S4","选型原则","复杂度是成本下，是否同意从小模型+规则起步？"],["S5","实施风险","项目最大风险是什么，需要所领导层面协调什么？"],["S6","验收标准","越权=0、审计=100% 一票否决、无 P0 安全事件是否作为放行条件？"],["S8","ROI 门槛","ROI 达到多少才值得全所推广，决策阈值是多少？"],["S9","战略价值","项目沉淀的能力如何成为所里的数字化资产？"]]}]},{"dept":"教育培训","desc":"新人培养的归口方，是第四价值场景新员工培训助手的负责人。","roles":[{"name":"教育培训主管","focus":"对培训周期与培训内容的合规性负责。","items":[["S1","新员工上手慢","新人培训周期多长，知识库能缩短多少？"],["S2","培训需求","新员工培训助手要覆盖哪些知识点？"],["S2","保密培训要求","系统使用培训必须包含哪些保密条款？"],["S3","培训助手定位","作为第四价值场景，优先级如何排？"],["S3","生成内容合规","系统生成的培训材料是否需人工审核后发布？"],["S4","知识更新","标准/工艺更新后培训内容如何同步？"],["S5","培训环境","培训用脱敏数据还是真实数据，权限怎么设？"],["S6","效果评估","培训助手效果指标怎么设（如上手时间缩短）？"],["S7","上线培训","系统上线时的用户培训怎么组织？"],["S9","持续运营","培训内容更新机制与责任人怎么定？"]]}]},{"dept":"财务","desc":"预算与收益的把关方，关注 ROI 口径与成本可审计。","roles":[{"name":"财务处处长","focus":"对预算归口、成本核算与收益折算的审慎性负责。","items":[["S1","谁买单","项目预算归口与审批流程怎么走？"],["S2","成本构成","离线硬件/介质管理/保密审查/培训/运维成本怎么列？"],["S2","收益口径","工时节省、周期缩短、质量提升的折算口径谁确认？"],["S3","隐性成本","介质管控与审计带来的运营成本是否计入？"],["S4","硬件价格[需确认]","一次性投入与年度运维怎么分摊？"],["S5","实施成本","部署实施的人力投入怎么核算？"],["S6","POC 成本","3–4 周 POC 的成本如何记账？"],["S8","ROI 公式","三维度计算的参数谁提供、怎么审计？"],["S8","不外推原则","不拿 POC 小样本外推全量，财务如何把关？"],["S9","推广预算","跨单位推广的预算怎么审批？"]]}]}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('roleData').textContent);
+const STAGES = [["S1","客户画像","#2563eb"],["S2","需求拆解","#7c3aed"],["S3","方案生成","#0891b2"],["S4","技术选型","#059669"],["S5","落地实施","#d97706"],["S6","POC与验收","#dc2626"],["S7","交付上线","#db2777"],["S8","ROI度量","#65a30d"],["S9","推广扩量","#4f46e5"]];
+const smap = Object.fromEntries(STAGES.map(([k,n,c])=>[k,{n,c}]));
+const content = document.getElementById('content');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function stageTag(s){const o=smap[s]||{n:'',c:'#64748b'};return '<span class="stage-tag" style="background:'+o.c+'">'+s+'</span><span class="stage-name">'+o.n+'</span>';}
+
+function render(){
+  const dept = document.getElementById('deptSel').value;
+  const stage = document.getElementById('stageSel').value;
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  let visRoles=0, visItems=0, html='';
+
+  for(const d of DATA){
+    if(dept && d.dept!==dept) continue;
+    let deptHtml='';
+    for(const r of d.roles){
+      const rows=[];
+      r.items.forEach((it,i)=>{
+        if(stage && it[0]!==stage) return;
+        const hay=(it[1]+' '+it[2]+' '+r.name+' '+r.focus).toLowerCase();
+        if(q && !hay.includes(q)) return;
+        rows.push('<tr><td class="idx">'+(i+1)+'</td><td class="stage">'+stageTag(it[0])+'</td><td class="need">'+esc(it[1])+'</td><td>'+esc(it[2])+'</td></tr>');
+      });
+      if(rows.length===0) continue;
+      visRoles++; visItems+=rows.length;
+      deptHtml+='<div class="role">'+
+        '<div class="role-head" onclick="var t=this.nextElementSibling;t.classList.toggle(\'hidden\');this.querySelector(\'.toggle\').textContent=t.classList.contains(\'hidden\')?\'展开 '+r.items.length+' 条\':\'收起\'}">'+
+          '<div><h3>'+esc(r.name)+'</h3><div class="focus">岗位关注：'+esc(r.focus)+'</div></div>'+
+          '<div class="toggle">收起</div>'+
+        '</div>'+
+        '<table><thead><tr><th>#</th><th>阶段</th><th>业务需求</th><th>相关问题 / 关注点</th></tr></thead>'+
+        '<tbody>'+rows.join('')+'</tbody></table>'+
+      '</div>';
+    }
+    if(deptHtml) html+='<section class="dept"><h2><span>'+d.dept+'</span></h2><div class="dept-desc">'+esc(d.desc)+'</div>'+deptHtml+'</section>';
+  }
+  content.innerHTML = html || '<div class="panel empty">没有匹配的岗位或条目，请调整筛选条件。</div>';
+  document.getElementById('counter').textContent = '显示 '+visRoles+' 个岗位 / '+visItems+' 条';
+}
+['deptSel','stageSel','search'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+document.getElementById('reset').addEventListener('click',()=>{
+  document.getElementById('deptSel').value='';document.getElementById('stageSel').value='';document.getElementById('search').value='';render();
+});
+render();
+</script>
+</body>
+</html>

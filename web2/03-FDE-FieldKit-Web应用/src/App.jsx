@@ -1,0 +1,583 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  LayoutDashboard, Building2, Shield, Target, Search, Bookmark, BookmarkCheck,
+  Bot, Send, Sparkles, ChevronRight, ChevronDown, X, Menu, Compass, GraduationCap,
+  Play, RotateCcw, CheckCircle2, Circle, Download, Command, Filter, Layers3,
+  MessageSquareText, ArrowLeft, ExternalLink, Copy, Check, Trophy, Flame,
+  BrainCircuit, ListTree, Lightbulb, PanelRightClose, PanelRightOpen, Home, Star,
+  TrendingUp, BatteryCharging, Dna, Cog, ShoppingCart, Zap, HeartPulse,
+  Landmark, Truck,
+} from 'lucide-react';
+import data from './data/industries.json';
+import { askAgent, STAGE_LABEL } from './agent.js';
+
+const STAGES = data.stages;
+const INDS = data.industries;
+const STAGE_COLOR = {
+  S1:'#2563eb', S2:'#7c3aed', S3:'#0891b2', S4:'#059669', S5:'#d97706',
+  S6:'#dc2626', S7:'#db2777', S8:'#65a30d', S9:'#4f46e5',
+};
+const IND_ICON = { securities:TrendingUp, defense:Shield, newenergy:BatteryCharging, biopharma:Dna, discrete:Cog,
+  retail:ShoppingCart, energy:Zap, healthcare:HeartPulse, government:Landmark, logistics:Truck };
+const IndIcon = ({ id, size=22 }) => { const C = IND_ICON[id] || Layers3; return <C size={size}/>; };
+const IND_COLOR = { securities:'#0ea5e9', defense:'#475569', newenergy:'#16a34a', biopharma:'#7c3aed',
+  discrete:'#d97706', retail:'#ec4899', energy:'#eab308', healthcare:'#14b8a6',
+  government:'#2563eb', logistics:'#f97316' };
+
+// ---------- 持久化 hook ----------
+function usePersist(key, init) {
+  const [v, setV] = useState(() => {
+    try {
+      const s = localStorage.getItem('fdekit_' + key);
+      if (!s) return init;
+      const parsed = JSON.parse(s);
+      // Set 类型：以 {__set:[...]} 形式持久化，读回时还原为 Set
+      if (init instanceof Set && parsed && Array.isArray(parsed.__set)) return new Set(parsed.__set);
+      return parsed;
+    } catch { return init; }
+  });
+  useEffect(() => {
+    try {
+      const val = v instanceof Set ? { __set: [...v] } : v;
+      localStorage.setItem('fdekit_' + key, JSON.stringify(val));
+    } catch {}
+  }, [key, v]);
+  return [v, setV];
+}
+
+function mdToHtml(md) {
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc(md)
+    .replace(/^## (.*)$/gm, '<h4>$1</h4>')
+    .replace(/^> (.*)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/^- (.*)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.*)$/gm, '<div class="numli"><b>$1.</b> $2</div>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`(.*?)`/g, '<code>$1</code>')
+    .replace(/\n\n/g, '<div class="gap"></div>');
+}
+
+// ---------- 顶部导航 ----------
+function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent }) {
+  return (
+    <header className="topbar">
+      <div className="topbar-inner">
+        <button className="brand" onClick={onHome}>
+          <span className="brand-mark"><BrainCircuit size={20}/></span>
+          <span className="brand-text">FDE <b>FieldKit</b><em>前台作战工具箱</em></span>
+        </button>
+        <nav className="topnav">
+          <button className={view==='home'?'on':''} onClick={onHome}><Home size={15}/> 行业工作台</button>
+          <button className={view==='practice'?'on':''} onClick={()=>setView('practice')}><GraduationCap size={15}/> 模拟演练</button>
+          <button className={view==='progress'?'on':''} onClick={()=>setView('progress')}><Trophy size={15}/> 学习进度</button>
+        </nav>
+        <div className="topactions">
+          <button className="searchbtn" onClick={()=>setGlobalOpen(true)}>
+            <Search size={15}/><span>全局检索 970+ 问题</span><kbd>⌘K</kbd>
+          </button>
+          <button className="agent-topbtn" onClick={onOpenAgent}><Bot size={15}/> 问 Agent</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// ---------- 首页：行业选择 ----------
+function HomeView({ onPick, stats }) {
+  return (
+    <div className="page home">
+      <section className="hero">
+        <div className="hero-badge"><Sparkles size={13}/> FDE 培训与实战平台 · v1.0</div>
+        <h1>从一个问题开始，<br/><span>掌握一门行业的 AI 落地。</span></h1>
+        <p>覆盖 <b>10 个行业</b>、<b>{stats.roles} 个驻场岗位</b>、<b>{stats.faqs} 条</b>干系人高频追问。
+           选行业 → 看问题 → 问 Agent → 进演练，把 FDE 的沟通与判断力练成肌肉记忆。</p>
+        <div className="hero-stats">
+          <div><b>10</b><span>行业场景</span></div>
+          <div><b>{stats.roles}</b><span>干系人岗位</span></div>
+          <div><b>{stats.faqs}</b><span>实战问题</span></div>
+          <div><b>9</b><span>落地阶段</span></div>
+        </div>
+      </section>
+
+      <div className="section-head">
+        <div><h2>选择行业，进入作战室</h2><p>每个行业包含完整场景画像、九阶段问题清单与 Agent 应答</p></div>
+      </div>
+
+      <div className="ind-grid">
+        {INDS.map(ind => (
+          <button key={ind.id} className="ind-card" onClick={()=>onPick(ind.id)}
+                  style={{'--accent': IND_COLOR[ind.id]}}>
+            <div className="ind-top">
+              <span className="ind-icon" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={28}/></span>
+              <span className="ind-code">案例 {ind.code}</span>
+            </div>
+            <h3>{ind.name}</h3>
+            <p className="ind-mode">{ind.modeShort}</p>
+            <div className="ind-tags">
+              {ind.constraints.slice(0,2).map((c,i)=><span key={i} className="tag tag-red">{c}</span>)}
+            </div>
+            <div className="ind-scenarios">
+              {ind.scenarios.slice(0,3).map((s,i)=><span key={i}>{i+1}. {s}</span>)}
+            </div>
+            <div className="ind-foot">
+              <span><Layers3 size={13}/> {ind.roleCount} 岗位</span>
+              <span><MessageSquareText size={13}/> {ind.faqCount} 问题</span>
+              <span className="ind-enter">进入 <ChevronRight size={13}/></span>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <section className="how">
+        <div className="section-head"><div><h2>四步，把知识变成能力</h2><p>从"看懂"到"会用"的进阶路径</p></div></div>
+        <div className="how-grid">
+          {[
+            [Compass,'① 选行业','锁定行业场景与硬约束，明确作战边界'],
+            [ListTree,'② 看问题','按岗位 × 阶段浏览干系人真实追问'],
+            [Bot,'③ 问 Agent','一键获得专家级应答话术与要点'],
+            [GraduationCap,'④ 进演练','角色扮演实战，Agent 点评打分'],
+          ].map(([Icon,t,d],i)=>(
+            <div className="how-card" key={i}><span className="how-ico"><Icon size={20}/></span><h4>{t}</h4><p>{d}</p></div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ---------- 行业工作台 ----------
+function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited, onPractice }) {
+  const [dept, setDept] = useState('all');
+  const [stage, setStage] = useState('all');
+  const [q, setQ] = useState('');
+  const [openRoles, setOpenRoles] = useState({});
+
+  useEffect(()=>{ markVisited(ind.id); },[ind.id]);
+
+  const roles = useMemo(()=>{
+    const list = [];
+    ind.depts.forEach(d=>{
+      if(dept!=='all' && d.name!==dept) return;
+      d.roles.forEach(r=>list.push({ ...r, dept:d.name }));
+    });
+    return list;
+  },[ind, dept]);
+
+  const filtered = useMemo(()=>{
+    return roles.map(r=>{
+      const faqs = r.faqs.filter(f=>
+        (stage==='all'||f.stage===stage) &&
+        (!q || (f.question+' '+f.answerPoints.join(' ')+' '+r.name).toLowerCase().includes(q.toLowerCase()))
+      );
+      return { ...r, faqs };
+    }).filter(r=>r.faqs.length>0);
+  },[roles, stage, q]);
+
+  const totalShown = filtered.reduce((s,r)=>s+r.faqs.length,0);
+
+  return (
+    <div className="page workbench">
+      <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回行业选择</button>
+
+      <section className="wb-hero" style={{'--accent': IND_COLOR[ind.id]}}>
+        <div className="wb-hero-top">
+          <span className="wb-ico" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={36}/></span>
+          <div>
+            <div className="wb-kicker">案例 {ind.code} · {ind.modeShort}</div>
+            <h1>{ind.name}</h1>
+          </div>
+          <button className="btn-ghost wb-practice" onClick={()=>onPractice(ind.id)}><Play size={14}/> 进入演练</button>
+        </div>
+        <p className="wb-mode">{ind.mode}</p>
+        <div className="wb-grid">
+          <div className="wb-block"><h4><Shield size={14}/> 硬约束</h4>{ind.constraints.map((c,i)=><span key={i} className="tag tag-red">{c}</span>)}</div>
+          <div className="wb-block"><h4><Target size={14}/> 价值场景</h4>{ind.scenarios.map((s,i)=><span key={i} className="tag tag-blue">{i+1}. {s}</span>)}</div>
+          <div className="wb-block wide"><h4><Flame size={14}/> 失败代价 / 非目标</h4><p>{ind.failure}</p><p className="muted">{ind.nonGoals.join(' · ')}</p></div>
+        </div>
+      </section>
+
+      <div className="wb-layout">
+        <div className="wb-main">
+          <div className="filterbar">
+            <select value={dept} onChange={e=>setDept(e.target.value)}>
+              <option value="all">全部部门（{ind.depts.length}）</option>
+              {ind.depts.map(d=><option key={d.name} value={d.name}>{d.name}</option>)}
+            </select>
+            <select value={stage} onChange={e=>setStage(e.target.value)}>
+              <option value="all">全部阶段（9）</option>
+              {STAGES.map(([c,n])=><option key={c} value={c}>{c} {n}</option>)}
+            </select>
+            <input value={q} onChange={e=>setQ(e.target.value)} placeholder="搜索问题、岗位、要点…"/>
+            <span className="counter">显示 {filtered.length} 岗位 / {totalShown} 条</span>
+          </div>
+
+          <div className="stage-strip">
+            {STAGES.map(([c,n])=>(
+              <button key={c} className={'stage-chip '+(stage===c?'on':'')} style={{'--c':STAGE_COLOR[c]}}
+                      onClick={()=>setStage(stage===c?'all':c)}>
+                <span>{c}</span>{n}
+              </button>
+            ))}
+          </div>
+
+          <div className="role-list">
+            {filtered.map(r=>{
+              const isOpen = openRoles[r.name]!==false;
+              return (
+                <div className="role-card" key={r.name+ r.dept}>
+                  <div className="role-head" onClick={()=>setOpenRoles(o=>({...o,[r.name]:!isOpen}))}>
+                    <div className="role-title">
+                      <span className="role-dept">{r.dept}</span>
+                      <h3>{r.name}</h3>
+                      <p>关注：{r.focus}</p>
+                    </div>
+                    <div className="role-meta">
+                      <span>{r.faqs.length} 条</span>
+                      {isOpen?<ChevronDown size={16}/>:<ChevronRight size={16}/>}
+                    </div>
+                  </div>
+                  {isOpen && <div className="faq-list">
+                    {r.faqs.map(f=>{
+                      const isSaved = saved.has(f.id);
+                      return (
+                        <div className="faq-item" key={f.id}>
+                          <div className="faq-q">
+                            <span className="stage-badge" style={{background:STAGE_COLOR[f.stage]}}>{f.stage} {STAGE_LABEL[f.stage]}</span>
+                            <p>{f.question}</p>
+                            <div className="faq-actions">
+                              <button className="askbtn" onClick={()=>onAsk(f, ind, r)}>
+                                <Bot size={13}/> 让 FDE Agent 回答
+                              </button>
+                              <button className={'iconbtn '+(isSaved?'saved':'')} title={isSaved?'取消收藏':'收藏'}
+                                      onClick={()=>toggleSave(f.id)}>
+                                {isSaved?<BookmarkCheck size={15}/>:<Bookmark size={15}/>}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>}
+                </div>
+              );
+            })}
+            {filtered.length===0 && <div className="empty">没有匹配的岗位或问题，试试调整筛选条件。</div>}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ---------- Agent 对话面板（全局受控） ----------
+function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
+  const [msgs, setMsgs] = useState([]);
+  const [typing, setTyping] = useState(false);
+  const [input, setInput] = useState('');
+  const bodyRef = useRef(null);
+  const curIndRef = useRef(defaultIndustry);
+
+  useEffect(()=>{ curIndRef.current = defaultIndustry; },[defaultIndustry]);
+  useEffect(()=>{
+    if(askRef) askRef.current = (faq, ind, role)=>{ curIndRef.current = ind; submit(faq, ind, role); };
+  },[askRef]);
+  useEffect(()=>{ bodyRef.current?.scrollTo({top:bodyRef.current.scrollHeight, behavior:'smooth'}); },[msgs, typing]);
+
+  async function submit(faq, ind, role, customText) {
+    if(!ind) return;
+    const qText = customText || faq.question;
+    setMsgs(m=>[...m, {role:'user', text:qText, stage:faq?.stage, roleName:role?.name}]);
+    setTyping(true);
+    try {
+      const ans = await askAgent({ faq: faq||{question:qText,answerPoints:[],stage:'S2'}, industry:ind });
+      setTyping(false);
+      setMsgs(m=>[...m, {role:'agent', html:mdToHtml(ans)}]);
+    } catch(e) {
+      setTyping(false);
+      setMsgs(m=>[...m, {role:'agent', html:`<p>应答出错：${e.message}</p>`}]);
+    }
+  }
+
+  if(!open) return (
+    <button className="agent-fab" onClick={()=>setOpen(true)}><Bot size={20}/><span>问 Agent</span></button>
+  );
+
+  return (
+    <aside className="agent-panel">
+      <div className="agent-head">
+        <div className="agent-id"><span className="agent-avatar"><Bot size={18}/></span>
+          <div><b>FDE Agent</b><small>专家知识应答 · 离线可用</small></div></div>
+        <button className="iconbtn" onClick={()=>setOpen(false)}><PanelRightClose size={18}/></button>
+      </div>
+      <div className="agent-tip"><Lightbulb size={13}/> 点击任意问题的"让 FDE Agent 回答"，可获得结构化应答话术</div>
+      <div className="agent-body" ref={bodyRef}>
+        {msgs.length===0 && <div className="agent-empty">
+          <span><Sparkles size={26}/></span>
+          <h4>我是你的 FDE 搭档</h4>
+          <p>在左侧选择一个问题，或直接向我提问行业落地、干系人沟通、合规红线等问题。</p>
+          <div className="agent-suggest">
+            {['先上哪个价值场景最见效？','红线如何落到验收标准？','如何解释本体建模？'].map((s,i)=>(
+              <button key={i} onClick={()=>submit({question:s,stage:'S1',answerPoints:[]}, curIndRef.current,{})}>{s}</button>
+            ))}
+          </div>
+        </div>}
+        {msgs.map((m,i)=> m.role==='user' ? (
+          <div className="msg user" key={i}>
+            {m.stage && <span className="msg-tag">{m.stage} {STAGE_LABEL[m.stage]}</span>}
+            <div className="bubble">{m.text}</div>
+          </div>
+        ) : (
+          <div className="msg agent" key={i}>
+            <span className="mini-avatar"><Bot size={13}/></span>
+            <div className="bubble md" dangerouslySetInnerHTML={{__html:m.html}}/>
+          </div>
+        ))}
+        {typing && <div className="msg agent"><span className="mini-avatar"><Bot size={13}/></span>
+          <div className="bubble typing"><i/><i/><i/></div></div>}
+      </div>
+      <div className="agent-input">
+        <input value={input} onChange={e=>setInput(e.target.value)} placeholder="追问 FDE Agent…"
+               onKeyDown={e=>{ if(e.key==='Enter'&&input.trim()){ submit(null,curIndRef.current,null,input); setInput(''); }}}/>
+        <button onClick={()=>{ if(input.trim()){ submit(null,curIndRef.current,null,input); setInput(''); }}}><Send size={16}/></button>
+      </div>
+    </aside>
+  );
+}
+
+// ---------- 模拟演练场 ----------
+function PracticeView({ onBack, saved }) {
+  const [indId, setIndId] = useState(INDS[0].id);
+  const [stage, setStage] = useState('all');
+  const [idx, setIdx] = useState(0);
+  const [answer, setAnswer] = useState('');
+  const [phase, setPhase] = useState('ask'); // ask | result
+  const [score, setScore] = useState(0);
+  const [history, setHistory] = usePersist('practice', []);
+  const ind = INDS.find(i=>i.id===indId);
+
+  const pool = useMemo(()=>{
+    const all=[];
+    ind.depts.forEach(d=>d.roles.forEach(r=>r.faqs.forEach(f=>{
+      if(stage==='all'||f.stage===stage) all.push({...f, dept:d.name, role:r.name});
+    })));
+    return all;
+  },[ind, stage]);
+  const cur = pool.length ? pool[idx % pool.length] : null;
+
+  function next(){ setIdx(i=>i+1); setAnswer(''); setPhase('ask'); }
+  function changeInd(id){ setIndId(id); setIdx(0); setAnswer(''); setPhase('ask'); }
+  function evaluate(){
+    // 简易评分：覆盖要点关键词 + 长度 + 结构化表达
+    const a = answer.toLowerCase();
+    const kws = ['结论','x→y','需确认','红线','hitl','一票否决','人工','审计','先','数字','口径','复核'];
+    let s = 40;
+    kws.forEach(k=>{ if(a.includes(k)) s+=6; });
+    if(a.length>80) s+=8; if(a.length>160) s+=8;
+    if(a.includes('首先')||a.includes('第一')) s+=5;
+    s = Math.min(100, s);
+    setScore(s); setPhase('result');
+    setHistory(h=>[{ind:ind.name, role:cur.role, q:cur.question, score:s, at:Date.now()},...h].slice(0,50));
+  }
+
+  return (
+    <div className="page practice">
+      <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回行业工作台</button>
+      <section className="prac-head">
+        <div><div className="hero-badge"><GraduationCap size={13}/> 模拟演练场</div>
+          <h1>换你来当 FDE。</h1>
+          <p>系统扮演驻场干系人发问，你写出应答，Agent 按要点给反馈。反复练，形成肌肉记忆。</p></div>
+        <div className="prac-score"><Trophy size={18}/><div><b>{history.length?Math.round(history.reduce((s,h)=>s+h.score,0)/history.length):'—'}</b><span>平均分</span></div></div>
+      </section>
+
+      <div className="prac-config">
+        <label>行业<select value={indId} onChange={e=>changeInd(e.target.value)}>{INDS.map(i=><option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
+        <label>阶段<select value={stage} onChange={e=>{setStage(e.target.value);setIdx(0);setPhase('ask');}}>
+          <option value="all">全部阶段</option>{STAGES.map(([c,n])=><option key={c} value={c}>{c} {n}</option>)}
+        </select></label>
+        <span className="prac-count">题池 {pool.length} 题 · 第 {(idx % Math.max(pool.length,1))+1} 题</span>
+      </div>
+
+      {cur && <div className="prac-stage">
+        <div className="who">
+          <span className="who-avatar" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={22}/></span>
+          <div><b>{cur.role}</b><small>{cur.dept} · {ind.name}</small></div>
+          <span className="stage-badge" style={{background:STAGE_COLOR[cur.stage]}}>{cur.stage} {STAGE_LABEL[cur.stage]}</span>
+        </div>
+        <div className="question-box"><span>干系人提问</span><h3>{cur.question}</h3></div>
+
+        {phase==='ask' ? <>
+          <textarea value={answer} onChange={e=>setAnswer(e.target.value)}
+            placeholder="写下你的应答话术（提示：结论先行 → 量化 X→Y → 红线/HITL → 兜底）…" rows={7}/>
+          <div className="prac-actions">
+            <button className="btn-primary" onClick={evaluate} disabled={answer.trim().length<10}><BrainCircuit size={15}/> 提交，让 Agent 点评</button>
+            <button className="btn-ghost" onClick={()=>setAnswer('')}><RotateCcw size={14}/> 清空</button>
+            <button className="btn-ghost" onClick={next}>换一题 <ChevronRight size={14}/></button>
+          </div>
+        </> : <>
+          <div className="feedback">
+            <div className={'score '+(score>=75?'good':score>=55?'mid':'low')}>
+              <b>{score}</b><span>分</span>
+              <p>{score>=75?'优秀：抓住了结论、量化与红线':score>=55?'良好：要点基本覆盖，再补结构':'进阶：建议按要点清单逐项练习'}</p>
+            </div>
+            <div className="fb-ref"><h4><Lightbulb size={14}/> 参考答案要点</h4>
+              <ol>{cur.answerPoints.map((p,i)=><li key={i}>{p}</li>)}</ol>
+              <p className="muted">对照你的应答：是否结论先行？是否量化并标注 [需确认]？是否点明红线与 HITL？</p>
+            </div>
+          </div>
+          <div className="prac-actions"><button className="btn-primary" onClick={next}>下一题 <ChevronRight size={15}/></button>
+            <button className="btn-ghost" onClick={()=>setPhase('ask')}><RotateCcw size={14}/> 重答此题</button></div>
+        </>}
+      </div>}
+
+      {history.length>0 && <div className="prac-history">
+        <h3>最近练习</h3>
+        {history.slice(0,6).map((h,i)=><div className="ph-row" key={i}>
+          <span className={'ph-score '+(h.score>=75?'good':h.score>=55?'mid':'low')}>{h.score}</span>
+          <span className="ph-q">{h.q}</span><span className="ph-role">{h.role}</span>
+        </div>)}
+      </div>}
+    </div>
+  );
+}
+
+// ---------- 学习进度 ----------
+function ProgressView({ onBack, saved, visited, setSaved, history }) {
+  const strongSaved = [...saved];
+  return (
+    <div className="page progress">
+      <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回行业工作台</button>
+      <section className="prac-head"><div><div className="hero-badge"><Trophy size={13}/> 学习进度</div>
+        <h1>你的作战档案。</h1><p>收藏的问题、浏览过的行业与演练成绩，构成你的 FDE 能力画像。</p></div></section>
+      <div className="prog-cards">
+        <div className="prog-card"><b>{visited.length}</b><span>已探索行业 / 10</span><div className="bar"><i style={{width:visited.length/10*100+'%'}}/></div></div>
+        <div className="prog-card"><b>{strongSaved.length}</b><span>收藏问题</span><div className="bar"><i style={{width:Math.min(100,strongSaved.length/2)+'%'}}/></div></div>
+        <div className="prog-card"><b>{history.length}</b><span>演练次数</span><div className="bar"><i style={{width:Math.min(100,history.length*4)+'%'}}/></div></div>
+      </div>
+      {history.length>0 && <div className="prog-sec"><h3>演练成绩趋势</h3>
+        <div className="trend">{history.slice(0,20).reverse().map((h,i)=>(
+          <div key={i} className={'trend-bar '+(h.score>=75?'good':h.score>=55?'mid':'low')} style={{height:(h.score/100*90+10)+'px'}} title={h.score+'分'}/>
+        ))}</div></div>}
+      <div className="prog-sec"><h3>已探索行业</h3>
+        <div className="visited-grid">{visited.length?visited.map(id=>{
+          const ind=INDS.find(i=>i.id===id); if(!ind) return null;
+          return <div key={id} className="visited-item"><span style={{color:IND_COLOR[id]}}><IndIcon id={id} size={18}/></span><b>{ind.name}</b></div>;
+        }):<p className="muted">还没有浏览记录，去行业工作台开始探索吧。</p>}</div></div>
+      <div className="prog-sec"><h3>收藏的问题（{strongSaved.length}）</h3>
+        {strongSaved.length===0?<p className="muted">在工作台点击书签图标即可收藏高频问题。</p>:
+          <div className="saved-list">{strongSaved.map(fid=>{
+            for(const ind of INDS) for(const d of ind.depts) for(const r of d.roles){
+              const f=r.faqs.find(x=>x.id===fid); if(f) return (
+                <div className="saved-row" key={fid}>
+                  <span className="stage-badge" style={{background:STAGE_COLOR[f.stage]}}>{f.stage}</span>
+                  <span className="saved-q">{f.question}</span>
+                  <span className="saved-src">{ind.name} · {r.name}</span>
+                  <button className="iconbtn" onClick={()=>setSaved(s=>{const n=new Set(s);n.delete(fid);return n;})}><X size={14}/></button>
+                </div>);
+            }
+            return null;
+          })}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- 全局检索 ----------
+function GlobalSearch({ onClose, onJump }) {
+  const [q, setQ] = useState('');
+  const inputRef = useRef(null);
+  useEffect(()=>{ inputRef.current?.focus(); },[]);
+  const results = useMemo(()=>{
+    if(!q.trim()) return [];
+    const out=[]; const kw=q.toLowerCase();
+    INDS.forEach(ind=>ind.depts.forEach(d=>d.roles.forEach(r=>r.faqs.forEach(f=>{
+      if((f.question+' '+r.name+' '+f.answerPoints.join(' ')).toLowerCase().includes(kw))
+        out.push({ind, dept:d.name, role:r.name, faq:f});
+    }))));
+    return out.slice(0,40);
+  },[q]);
+  return (
+    <div className="modal-mask" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-input"><Search size={18}/>
+          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)} placeholder="全局检索 970+ 个干系人问题…"/>
+          <kbd onClick={onClose}>ESC</kbd></div>
+        <div className="modal-results">
+          {!q.trim() && <div className="modal-hint">输入关键词，如"红线""本体建模""越权""ROI"…</div>}
+          {q.trim() && results.length===0 && <div className="modal-hint">未找到匹配问题</div>}
+          {results.map((x,i)=><button className="gres" key={i} onClick={()=>{onJump(x.ind.id);onClose();}}>
+            <span className="stage-badge" style={{background:STAGE_COLOR[x.faq.stage]}}>{x.faq.stage}</span>
+            <div><p>{x.faq.question}</p><small>{x.ind.name} · {x.dept} · {x.role.name}</small></div>
+            <ChevronRight size={15}/>
+          </button>)}
+        </div>
+        {results.length>0 && <div className="modal-foot">显示 {results.length} 条结果（最多 40）</div>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- 主应用 ----------
+export default function App() {
+  const parseHash = () => {
+    const h = window.location.hash.replace(/^#\/?/, '');
+    if (h.startsWith('ind/')) return { view:'wb', id:h.slice(4) };
+    if (h === 'practice') return { view:'practice', id:null };
+    if (h === 'progress') return { view:'progress', id:null };
+    return { view:'home', id:null };
+  };
+  const initHash = parseHash();
+  const [view, setView] = useState(initHash.view);
+  const [indId, setIndId] = useState(initHash.id);
+  const [saved, setSaved] = usePersist('saved', new Set());
+  const [visited, setVisited] = usePersist('visited', []);
+  const [history] = usePersist('practice', []);
+  const [globalOpen, setGlobalOpen] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const agentAskRef = useRef(null);
+  const [pendingInd, setPendingInd] = useState(INDS[0]);
+
+  const stats = useMemo(()=>({
+    roles: INDS.reduce((s,i)=>s+i.roleCount,0),
+    faqs: INDS.reduce((s,i)=>s+i.faqCount,0),
+  }),[]);
+
+  useEffect(()=>{
+    const h=e=>{ if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();setGlobalOpen(true);} if(e.key==='Escape')setGlobalOpen(false); };
+    window.addEventListener('keydown',h);
+    const onHash=()=>{ const p=parseHash(); setView(p.view); setIndId(p.id); };
+    window.addEventListener('hashchange',onHash);
+    return ()=>{ window.removeEventListener('keydown',h); window.removeEventListener('hashchange',onHash); };
+  },[]);
+
+  // 同步 URL hash，便于分享与前进后退
+  const syncHash = (v, id) => {
+    const target = v==='wb' ? `#/ind/${id}` : v==='home' ? '#/' : `#/${v}`;
+    if (window.location.hash !== target) window.location.hash = target;
+  };
+  useEffect(()=>{ syncHash(view, indId); },[view, indId]);
+
+  const ind = INDS.find(i=>i.id===indId);
+  const toggleSave = id => setSaved(s=>{ const n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n; });
+  const markVisited = id => setVisited(v=>v.includes(id)?v:[...v,id]);
+  const goHome = ()=>{ setView('home'); setIndId(null); syncHash('home'); };
+  const pickInd = id=>{ setIndId(id); setPendingInd(INDS.find(i=>i.id===id)); setView('wb'); syncHash('wb', id); };
+  const onAsk = (faq, indd, role)=>{ setPendingInd(indd); setAgentOpen(true); setTimeout(()=>agentAskRef.current?.(faq, indd, role),0); };
+
+  return (
+    <div className="app">
+      <TopBar view={view} setView={setView} onHome={goHome}
+              globalOpen={globalOpen} setGlobalOpen={setGlobalOpen} onOpenAgent={()=>setAgentOpen(true)}/>
+      <main>
+        {view==='home' && <HomeView onPick={pickInd} stats={stats}/>}
+        {view==='wb' && ind && <Workbench ind={ind} onBack={goHome} onAsk={onAsk}
+          saved={saved} toggleSave={toggleSave} visited={visited} markVisited={markVisited}
+          onPractice={id=>{setIndId(id);setView('practice');}}/>}
+        {view==='practice' && <PracticeView onBack={goHome}/>}
+        {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history}/>}
+      </main>
+      <AgentPanel open={agentOpen} setOpen={setAgentOpen} askRef={agentAskRef} defaultIndustry={pendingInd}/>
+      {globalOpen && <GlobalSearch onClose={()=>setGlobalOpen(false)} onJump={pickInd}/>}
+    </div>
+  );
+}

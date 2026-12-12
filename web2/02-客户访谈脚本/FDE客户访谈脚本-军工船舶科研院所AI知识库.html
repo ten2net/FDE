@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDE 客户访谈脚本 — 军工船舶科研院所 AI 知识库</title>
+<style>
+:root{--navy:#0f2a4a;--blue:#1e4d7b;--accent:#2563eb;--bg:#eef2f7;--card:#fff;--line:#e2e8f0;--ink:#1e293b;--muted:#64748b;--amber:#d97706;--amber-bg:#fff8e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px 70px}
+header{background:linear-gradient(135deg,#0f2a4a,#1e4d7b);color:#fff;padding:32px 0}
+header .wrap{padding-bottom:0}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:.5px}
+.sub{color:#cfe0f5;font-size:14px;margin:0 0 18px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 16px;font-size:13px}
+.stat b{font-size:20px;margin-right:4px;color:#fff}
+.note{background:rgba(255,255,255,.1);border-left:4px solid #fbbf24;padding:9px 14px;border-radius:6px;font-size:12.5px;color:#fde68a;margin-top:16px}
+.toc{background:var(--card);border-radius:14px;box-shadow:0 6px 20px rgba(15,42,74,.08);padding:18px 22px;margin-top:22px}
+.toc b{display:block;color:var(--navy);margin-bottom:10px;font-size:15px}
+.toc a{display:inline-block;margin:4px 10px 4px 0;color:var(--accent);font-size:13px;text-decoration:none;background:#eff6ff;padding:3px 10px;border-radius:6px}
+.toc a:hover{background:#dbeafe}
+.content{background:var(--card);border-radius:14px;box-shadow:0 6px 20px rgba(15,42,74,.08);padding:26px 32px;margin-top:22px}
+h2{font-size:20px;color:#fff;background:linear-gradient(90deg,var(--navy),var(--blue));border-radius:9px;padding:9px 16px;margin:34px 0 14px;scroll-margin-top:16px}
+h3{font-size:16px;color:var(--blue);margin:24px 0 10px;padding-left:11px;border-left:3px solid var(--accent);scroll-margin-top:16px}
+p{margin:10px 0}
+blockquote{background:var(--amber-bg);border-left:4px solid var(--amber);padding:12px 18px;border-radius:8px;margin:14px 0;color:#7c5314}
+blockquote p{margin:6px 0}
+blockquote strong{color:#92400e}
+blockquote::before{content:"话术 / 引用提示";display:block;font-size:11.5px;color:#b45309;font-weight:700;letter-spacing:.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #fcd34d}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0;box-shadow:0 2px 8px rgba(15,42,74,.04);border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f7;color:#334155;font-weight:600}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:hover{background:#f1f5f9}
+code{background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#b91c1c}
+strong{color:var(--navy)}
+hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+ul,ol{padding-left:24px}
+li{margin:5px 0}
+input[type=checkbox]{transform:scale(1.25);accent-color:var(--accent);margin-right:6px}
+.tip{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:13px;color:#1e40af;margin:12px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:38px;padding-top:18px;border-top:1px solid var(--line)}
+@media print{body{background:#fff}.toc{display:none}.content{box-shadow:none;padding:0}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}table{break-inside:avoid}}
+@media(max-width:700px){.content{padding:16px}h2{font-size:17px}th,td{font-size:12px;padding:6px}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>FDE 客户访谈脚本</h1>
+  <p class="sub">军工船舶科研院所 AI 知识库项目 · 客户画像 + 需求拆解（第 1–2 步）</p>
+  <div class="badges">
+    <div class="stat"><b>8</b> 个访谈环节</div>
+    <div class="stat"><b>17</b> 张记录表</div>
+    <div class="stat"><b>~40</b> 条现场追问</div>
+    <div class="stat"><b>9</b> 个落地阶段</div>
+  </div>
+  <div class="note">合规声明：脱敏教学示例，不含具体涉密项目/数据；涉及现场网络、密级、介质的参数一律标 [需确认]，按客户保密规定执行。</div>
+</div></header>
+<div class="wrap">
+  <div class="toc"><b>目录（点击跳转）</b><a href="#sec1">使用说明</a><a href="#sec2">访谈流程总览</a><a href="#sec3">环节 0 · 开场（3 分钟）</a><a href="#sec4">环节 1 · 决策链与干系人（10 分钟）</a><a href="#sec5">环节 2 · 数据基础与系统现状（10 分钟）</a><a href="#sec6">环节 3 · 四个价值场景优先级判断（25 分钟 · 核心）</a><a href="#sec7">3.0 开场结论话术（可直接照读）</a><a href="#sec8">3.1 场景① 标准/规范快速检索（主推一期）</a><a href="#sec9">3.2 场景② 历史图纸与设计案例复用（二期）</a><a href="#sec10">3.3 场景③ 工艺文件问答（第二梯队）</a><a href="#sec11">3.4 场景④ 新员工培训助手（最后）</a><a href="#sec12">3.5 若客户追问"为什么不先上图纸复用"</a><a href="#sec13">环节 4 · 硬约束与失败代价（12 分钟）</a><a href="#sec14">环节 5 · 成功标准与非目标（10 分钟）</a><a href="#sec15">环节 6 · 运营与接口人（5 分钟）</a><a href="#sec16">环节 7 · 收尾确认（3 分钟）</a><a href="#sec17">附录 · 访谈完成标准自查</a></div>
+  <div class="content">
+<p><strong>适用阶段</strong>：第 1 步「客户画像」+ 第 2 步「需求拆解」
+<strong>用途</strong>：FDE 工程师现场访谈设计所所长及干系人，产出「客户画像卡（典型业务场景表 + 决策链表）」和「7 节需求文档」的输入材料
+<strong>依据</strong>：原教学案例九步实施法第 1、2 步的【问什么】【下什么任务】【提什么要求】【完成标准】</p>
+<blockquote>
+<p>合规声明：本脚本为脱敏教学示例，不含具体涉密项目、数据或敏感技术细节。凡涉及现场网络、密级、介质的具体参数一律标注 <code>[需确认]</code>，并按客户保密规定执行。</p>
+</blockquote>
+<hr />
+<h2 id="sec1">使用说明</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>访谈时长</td>
+<td>建议 60–90 分钟</td>
+</tr>
+<tr>
+<td>主要对象</td>
+<td>设计所所长（主）、型号总设计师、资深设计员、保密办主任、信息化处主任</td>
+</tr>
+<tr>
+<td>访谈目标</td>
+<td>① 判断能不能做、先做哪个场景；② 拿到基线数字；③ 确认决策链与三条硬约束</td>
+</tr>
+<tr>
+<td>直接产出</td>
+<td>典型业务场景表、决策链表、数据源与密级清单、失败代价表、成功标准表、非目标确认表</td>
+</tr>
+</tbody>
+</table>
+<p><strong>四条纪律（贯穿全程）</strong>
+1. <strong>结论先行</strong>：每个模块先给判断和代价，再展开论证，不绕弯。
+2. <strong>数字说话</strong>：每个痛点必须带数字或 <code>[需确认]</code>，绝不现场编数字。
+3. <strong>决策链写到底</strong>：覆盖使用/买单/审批/保密/IT 五类角色，且必须写到一线设计员与保密办。
+4. <strong>红线前置</strong>：数据不出域 + 介质管控 + 全程审计为一票否决条件，开场即声明。</p>
+<hr />
+<h2 id="sec2">访谈流程总览</h2>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>时长</th>
+<th>目标</th>
+<th>对应步骤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 开场</td>
+<td>3 min</td>
+<td>结论先行、亮出红线、说明目的</td>
+<td>第1步</td>
+</tr>
+<tr>
+<td>1 决策链与干系人</td>
+<td>10 min</td>
+<td>厘清谁用/买单/审批/阻挠</td>
+<td>第1步</td>
+</tr>
+<tr>
+<td>2 数据基础与系统现状</td>
+<td>10 min</td>
+<td>数据源、密级、IT 与 AI 能力</td>
+<td>第1步</td>
+</tr>
+<tr>
+<td>3 四场景优先级判断（核心）</td>
+<td>25 min</td>
+<td>确定先上哪个场景 + 基线</td>
+<td>第1、2步</td>
+</tr>
+<tr>
+<td>4 硬约束与失败代价</td>
+<td>12 min</td>
+<td>一票否决项、兜底要求</td>
+<td>第2步</td>
+</tr>
+<tr>
+<td>5 成功标准与非目标</td>
+<td>10 min</td>
+<td>X→Y、书面确认非目标</td>
+<td>第2步</td>
+</tr>
+<tr>
+<td>6 运营与接口人</td>
+<td>5 min</td>
+<td>上线后谁运营</td>
+<td>第2步</td>
+</tr>
+<tr>
+<td>7 收尾确认</td>
+<td>3 min</td>
+<td>复述结论、约定下一步</td>
+<td>第1、2步</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec3">环节 0 · 开场（3 分钟）</h2>
+<p><strong>话术</strong></p>
+<blockquote>
+<p>今天主要想聊清两件事：第一，四个价值场景先上哪个最能在型号研制周期内见效；第二，把基线数字和红线确认下来。我先给我的判断，再请您校正。</p>
+<p>有一条我必须先说明：这个项目的前提是<strong>数据不出域、介质管控、全程审计</strong>，这是硬约束、一票否决。不接公网大模型、不做联网问答、不替代涉密审批——这几点如果您认可，我们再往下谈；如果有任何一条不能接受，那我们 today 就把范围收回来。</p>
+</blockquote>
+<p><strong>记录要点</strong>：客户是否当场认可三条硬约束 → 记入「非目标确认表」。</p>
+<hr />
+<h2 id="sec4">环节 1 · 决策链与干系人（10 分钟）</h2>
+<p><strong>追问链</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"这个项目最终谁在用？请按使用频率列出岗位。"</td>
+<td>使用者清单</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"谁买单？预算走哪条线——科研处、所领导还是信息化处？"</td>
+<td>买单方</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"谁审批立项？保密办在决策链里是不是'一票否决'角色？"</td>
+<td>审批方、保密角色</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"谁可能阻挠？是老师傅的习惯、保密顾虑，还是 IT 运维负担？"</td>
+<td>阻挠者与原因</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"一线设计员和保密办分别怎么参与？接口人是谁？"</td>
+<td>一线与保密接口人</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记录表 1 · 决策链表</strong></p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>岗位/姓名</th>
+<th>类别（使用/买单/审批/保密/IT/阻挠）</th>
+<th>关注点</th>
+<th>影响力(高/中/低)</th>
+<th>一票否决?</th>
+<th>接口人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>完成标准：必须覆盖<strong>使用、买单、审批、保密、IT</strong> 五类，且明确写出一线设计员与保密办。</p>
+</blockquote>
+<hr />
+<h2 id="sec5">环节 2 · 数据基础与系统现状（10 分钟）</h2>
+<p><strong>追问链</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"图纸、标准、工艺资料分别存在哪些系统？共享盘和地方 Excel 占多少？"</td>
+<td>数据源清单</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"各类资料的规模大概多少？重复率和缺失率如何？"</td>
+<td>数据规模与质量</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"每类数据的密级怎么划分？哪些含敏感信息？"</td>
+<td>密级分布</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"现有 IT 团队的规模和 AI 能力能否支撑离线运维？"</td>
+<td>IT 与 AI 能力</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"工程师对 AI 的接受度怎么样？有没有过失败的尝试？"</td>
+<td>AI 接受度</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记录表 2 · 数据源与密级清单</strong></p>
+<table>
+<thead>
+<tr>
+<th>数据源</th>
+<th>系统/位置</th>
+<th>数据规模</th>
+<th>格式</th>
+<th>密级分布</th>
+<th>敏感信息</th>
+<th>接入优先级</th>
+<th><code>[需确认]</code> 项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图纸</td>
+<td></td>
+<td></td>
+<td>CAD/扫描件</td>
+<td></td>
+<td></td>
+<td>二期</td>
+<td></td>
+</tr>
+<tr>
+<td>标准库</td>
+<td></td>
+<td></td>
+<td>文档/结构化</td>
+<td></td>
+<td></td>
+<td>一期</td>
+<td></td>
+</tr>
+<tr>
+<td>工艺文件</td>
+<td></td>
+<td></td>
+<td>Excel/文档</td>
+<td></td>
+<td></td>
+<td>二期</td>
+<td></td>
+</tr>
+<tr>
+<td>共享盘</td>
+<td></td>
+<td></td>
+<td>混合</td>
+<td></td>
+<td></td>
+<td>待定</td>
+<td></td>
+</tr>
+<tr>
+<td>地方 Excel</td>
+<td></td>
+<td></td>
+<td>结构化</td>
+<td></td>
+<td></td>
+<td>待定</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec6">环节 3 · 四个价值场景优先级判断（25 分钟 · 核心）</h2>
+<h3 id="sec7">3.0 开场结论话术（可直接照读）</h3>
+<blockquote>
+<p><strong>结论：先上①标准/规范快速检索，它是最能在型号研制周期内见效的那个。</strong></p>
+<p>判断基于四个维度：<strong>高频、数据现成、风险可控、能直接量化</strong>。
+- 查标准是工程师每天的动作，贯穿研制全过程，现状平均 20 分钟、目标压到 3 分钟以内，X→Y 一上线就能测出来；
+- 标准号是规范编码，数据基础最好，可以用规则加小模型起步，不用先啃 CAD 图纸解析；
+- 标准密级相对可控，最容易过保密办那一关，越权=0、审计=100% 两条红线也最容易守。</p>
+<p>另外三个：图纸复用价值最高但版本乱、解析难、密级重，放到第二期先做本体建模；工艺问答依赖前两者的数据基础，排第三；新人培训见效慢、采纳难，最后做。</p>
+<p><strong>代价</strong>：一期先在一个型号项目组小范围跑 2–4 周 POC，不拿小样本外推全所；只做检索和引用，生成草稿不自动发布、不替代涉密审批。</p>
+<p>拍板前，我想先对齐几个数字：现在查一份标准平均多久、找到率多少？哪些标准最常被查、哪些最容易用错版本？现行版和作废版怎么区分？保密办对标准检索的密级要求是什么？——这几个数我们标 <code>[需确认]</code>，等您确认后再锁标准。</p>
+</blockquote>
+<h3 id="sec8">3.1 场景① 标准/规范快速检索（主推一期）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"工程师查一份标准，从提出需求到拿到可用版本，平均多久？这个数怎么测的？"</td>
+<td>耗时基线 X</td>
+<td>______ min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"现在的找到率大概多少？找不到时一般怎么办？"</td>
+<td>找到率</td>
+<td>______ %</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"最常被查的是哪几类标准？哪些最容易用错版本？"</td>
+<td>高频清单、错误热点</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"标准库里现行有效版和作废版是怎么区分和标记的？"</td>
+<td>版本字段现状</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"用错标准造成过什么后果？有没有记录？"</td>
+<td>失败代价</td>
+<td>______</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"这批标准分别在哪些系统？各自什么密级？"</td>
+<td>数据源与密级</td>
+<td>______</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"如果做到 20min→≤3min，对型号项目最直接的价值是什么？"</td>
+<td>价值确认</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec9">3.2 场景② 历史图纸与设计案例复用（二期）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"历史图纸复用现在怎么做？复用率大概多少？"</td>
+<td>复用基线</td>
+<td>______ %</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"一个图号多版本并存时，怎么确认哪个有效？"</td>
+<td>版本口径</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"用错版本图纸造成过返工或报废吗？后果如何量化？"</td>
+<td>失败代价</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"图纸管理系统里有多少历史图纸？CAD 和扫描件各占多少？"</td>
+<td>规模与格式</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"图纸密级怎么划分？有没有'同图不同密级章节'的情况？"</td>
+<td>密级复杂度</td>
+<td>______</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"本体建模要梳理型号/图纸/零部件关系，谁牵头、投入多少人力？"</td>
+<td>数据治理投入</td>
+<td>______</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"二期您希望先解决'找到'还是'用对'？"</td>
+<td>需求排序</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec10">3.3 场景③ 工艺文件问答（第二梯队）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"工艺文件现在分散在哪？共享盘 Excel 占比多少？"</td>
+<td>数据源</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"编工艺规程时找参考工艺平均多久？"</td>
+<td>耗时基线</td>
+<td>______ min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"工艺卡片里的表格和手写字，现有系统能解析吗？"</td>
+<td>解析可行性</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"问答结果如果直接下发车间，风险怎么控？"</td>
+<td>发布边界</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"现场工人用自然语言提问，能达到可用吗？"</td>
+<td>用户接受度</td>
+<td>______</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"工艺编号各车间不统一，谁负责归一化？"</td>
+<td>数据治理</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec11">3.4 场景④ 新员工培训助手（最后）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"新人独立上手要多久？培训周期多长？"</td>
+<td>培训基线</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"新人最常问的问题 Top 10 是什么？"</td>
+<td>内容清单</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"培训材料能不能用脱敏数据？权限怎么设？"</td>
+<td>合规性</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"系统生成的培训材料需要人工审核后发布吗？"</td>
+<td>内容治理</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"培训助手效果怎么衡量——上手时间还是考核通过率？"</td>
+<td>效果指标</td>
+<td>______</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"标准/工艺更新后，培训内容怎么同步？"</td>
+<td>内容运营</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec12">3.5 若客户追问"为什么不先上图纸复用"</h3>
+<blockquote>
+<p>图纸复用价值确实最高，但有三个前置条件现在不具备：<strong>版本口径统一、CAD/扫描件解析可用、密级越权测试通过</strong>。硬上会同时踩中"用错版本"和"越权可见"两条红线。建议一期用标准检索把流程、审计、权限这三件事跑通并拿到可签字的数据，二期再拿这套底座去接图纸——风险最小、总周期最短。</p>
+</blockquote>
+<p><strong>记录表 3 · 典型业务场景表（按价值排）</strong></p>
+<table>
+<thead>
+<tr>
+<th>排序</th>
+<th>场景</th>
+<th>当前做法</th>
+<th>频率</th>
+<th>耗时基线</th>
+<th>找到率</th>
+<th>用错后果</th>
+<th>数据基础</th>
+<th>密级风险</th>
+<th>价值判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>标准检索</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>好</td>
+<td>低</td>
+<td>一期主推</td>
+</tr>
+<tr>
+<td>②</td>
+<td>图纸复用</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>差</td>
+<td>高</td>
+<td>二期</td>
+</tr>
+<tr>
+<td>③</td>
+<td>工艺问答</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>中</td>
+<td>中</td>
+<td>第二梯队</td>
+</tr>
+<tr>
+<td>④</td>
+<td>新人培训</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>中</td>
+<td>中</td>
+<td>最后</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>完成标准：≥3 个场景带频率与痛点数字；先做哪个场景有明确判断。</p>
+</blockquote>
+<hr />
+<h2 id="sec13">环节 4 · 硬约束与失败代价（12 分钟）</h2>
+<p><strong>追问链</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"数据不出域、介质管控、全程审计这三条，是否作为项目一票否决条件？"</td>
+<td>红线确认</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"用错版本图纸/标准，现场后果是什么？有没有兜底要求？"</td>
+<td>版本错误代价</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"涉密内容越权可见，后果和兜底要求是什么？"</td>
+<td>越权代价</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"操作无留痕，在质量事故追责时意味着什么？"</td>
+<td>审计代价</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"介质导入导出的登记和校验流程具体怎么走？"</td>
+<td>介质流程</td>
+<td>______</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"审计日志需要哪些字段才能满足保密和质量追溯？"</td>
+<td>审计字段需求</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记录表 4 · 失败代价与兜底要求表</strong></p>
+<table>
+<thead>
+<tr>
+<th>失败模式</th>
+<th>后果描述</th>
+<th>是否有历史记录</th>
+<th>兜底要求</th>
+<th>一票否决?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用错版本图纸/标准</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>涉密内容越权可见</td>
+<td></td>
+<td></td>
+<td></td>
+<td>是</td>
+</tr>
+<tr>
+<td>操作无留痕</td>
+<td></td>
+<td></td>
+<td></td>
+<td>是</td>
+</tr>
+<tr>
+<td>介质导入无登记/校验</td>
+<td></td>
+<td></td>
+<td></td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec14">环节 5 · 成功标准与非目标（10 分钟）</h2>
+<p><strong>追问链</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>想拿到的信息</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"标准查询从平均 20min 降到 ≤3min，这个目标您认可吗？测量口径怎么定？"</td>
+<td>X→Y 目标</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"除了耗时，还有哪些指标要写进成功标准？"</td>
+<td>补充指标</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"越权可见=0、审计字段完整率=100%，能否作为一票否决？"</td>
+<td>红线指标确认</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"不联网、不外发、不使用未登记介质——书面写进非目标，能否确认？"</td>
+<td>非目标确认</td>
+<td>______</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"我们不承诺替代涉密审批流程，这一点能否书面确认？"</td>
+<td>审批边界</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记录表 5 · 成功标准确认表</strong></p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>现状 X</th>
+<th>目标 Y</th>
+<th>测量口径</th>
+<th>责任人</th>
+<th>双方签字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准查询耗时</td>
+<td>20min <code>[需确认]</code></td>
+<td>≤3min</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>越权可见</td>
+<td>—</td>
+<td>=0</td>
+<td></td>
+<td></td>
+<td>一票否决</td>
+</tr>
+<tr>
+<td>审计字段完整率</td>
+<td>—</td>
+<td>=100%</td>
+<td></td>
+<td></td>
+<td>一票否决</td>
+</tr>
+<tr>
+<td>引用正确率</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>记录表 6 · 非目标书面确认表</strong></p>
+<table>
+<thead>
+<tr>
+<th>非目标项</th>
+<th>客户是否认可</th>
+<th>签字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不上公网 API、不做联网问答</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>不接入互联网大模型</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>不使用未登记介质</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>不替代涉密审批流程</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec15">环节 6 · 运营与接口人（5 分钟）</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>追问话术</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"上线后谁运营？信息化处和设计所的分工怎么定？"</td>
+<td>______</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"保密办与信息化处的接口人分别是谁？"</td>
+<td>______</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"工程师不用、仍靠老师傅时，怎么发现和干预？"</td>
+<td>______</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"错误引用怎么上报和纠正？"</td>
+<td>______</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec16">环节 7 · 收尾确认（3 分钟）</h2>
+<p><strong>话术</strong></p>
+<blockquote>
+<p>我复述一下今天的结论：一期先上标准检索，先在一个型号项目组跑 2–4 周 POC；越权=0、审计=100% 是一票否决；所有标 <code>[需确认]</code> 的数字，等您确认后我们再锁标准、签字。您看有没有偏差？下一步我按今天的记录出客户画像卡和需求文档初稿，本周内给您过目。</p>
+</blockquote>
+<hr />
+<h2 id="sec17">附录 · 访谈完成标准自查</h2>
+<p>访谈结束后逐条打勾，全部通过才算第 1、2 步完成：</p>
+<p><strong>客户画像卡</strong>
+- [ ] 决策链覆盖使用/买单/审批/保密/IT 五类角色
+- [ ] 决策链写到一线设计员与保密办
+- [ ] ≥3 个场景带频率与痛点数字
+- [ ] 密级与介质约束明确
+- [ ] 保密办"一票否决"角色单列</p>
+<p><strong>需求文档</strong>
+- [ ] 7 节齐全
+- [ ] 补全需求反问清单并逐条确认
+- [ ] Must-have 含密级权限隔离、全量审计、离线部署
+- [ ] 成功标准写成 X→Y，且含越权=0、审计完整率=100%
+- [ ] 联网/外发/未登记介质写入非目标
+- [ ] 书面确认不承诺涉密审批自动化替代</p>
+<hr />
+<p><em>本脚本为通用工程方法与教学示例；所有量化指标为教学值，落地须以客户现场确认为准。</em></p>
+  </div>
+  <footer>基于公开教学案例的角色模拟与访谈设计，量化指标为教学值，落地须以现场确认为准。</footer>
+</div>
+</body>
+</html>
