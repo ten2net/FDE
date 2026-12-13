@@ -6,10 +6,16 @@ import {
   MessageSquareText, ArrowLeft, ExternalLink, Copy, Check, Trophy, Flame,
   BrainCircuit, ListTree, Lightbulb, PanelRightClose, PanelRightOpen, Home, Star,
   TrendingUp, BatteryCharging, Dna, Cog, ShoppingCart, Zap, HeartPulse,
-  Landmark, Truck, Moon, Sun,
+  Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users,
 } from 'lucide-react';
 import data from './data/industries.json';
 import { askAgent, STAGE_LABEL } from './agent.js';
+import ProjectView from './ProjectView.jsx';
+import { evaluatePractice, createProject } from './project.js';
+import { createLearningBackup, downloadLearningBackup, migratePracticeHistory } from './learning.js';
+import ScenarioStudio from './ScenarioStudio.jsx';
+import { createBlankScenario } from './scenario.js';
+import TeamView from './TeamView.jsx';
 
 const STAGES = data.stages;
 const INDS = data.industries;
@@ -62,6 +68,11 @@ function usePersist(key, init) {
       const s = localStorage.getItem('fdekit_' + key);
       if (!s) return init;
       const parsed = JSON.parse(s);
+      if (key === 'practice') {
+        const migrated = migratePracticeHistory(parsed);
+        localStorage.setItem('fdekit_' + key, JSON.stringify(migrated));
+        return migrated;
+      }
       // Set 类型：以 {__set:[...]} 形式持久化，读回时还原为 Set
       if (init instanceof Set && parsed && Array.isArray(parsed.__set)) return new Set(parsed.__set);
       return parsed;
@@ -99,6 +110,9 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
         </button>
         <nav className="topnav">
           <button className={view==='home'?'on':''} onClick={onHome}><Home size={15}/> 行业工作台</button>
+          <button className={view==='project'?'on':''} onClick={()=>setView('project')}><BriefcaseBusiness size={15}/> 实战项目</button>
+          <button className={view==='studio'?'on':''} onClick={()=>setView('studio')}><FilePlus2 size={15}/> 场景工作室</button>
+          <button className={view==='team'?'on':''} onClick={()=>setView('team')}><Users size={15}/> 团队协作</button>
           <button className={view==='practice'?'on':''} onClick={()=>setView('practice')}><GraduationCap size={15}/> 模拟演练</button>
           <button className={view==='progress'?'on':''} onClick={()=>setView('progress')}><Trophy size={15}/> 学习进度</button>
         </nav>
@@ -118,7 +132,7 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
 
 // 手机端顶部栏：品牌 + 当前标题 + 搜索 + 主题切换
 function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
-  const titles = { home:'行业工作台', wb:'行业工作台', practice:'模拟演练', progress:'学习进度' };
+  const titles = { home:'行业工作台', wb:'行业工作台', project:'实战项目', studio:'场景工作室', team:'团队协作', practice:'模拟演练', progress:'学习进度' };
   return (
     <header className="mobile-header">
       <button className="brand" onClick={onHome} aria-label="返回首页">
@@ -134,11 +148,20 @@ function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
 }
 
 // 手机端底部导航：工作台 / 演练 / 进度 / Agent
-function BottomNav({ view, onHome, onPractice, onProgress, onAgent }) {
+function BottomNav({ view, onHome, onProject, onStudio, onTeam, onPractice, onProgress, onAgent }) {
   return (
     <nav className="bottom-nav">
       <button className={view==='home'||view==='wb'?'on':''} onClick={onHome}>
         <Home size={20}/><span>工作台</span>
+      </button>
+      <button className={view==='project'?'on':''} onClick={onProject}>
+        <BriefcaseBusiness size={20}/><span>项目</span>
+      </button>
+      <button className={view==='studio'?'on':''} onClick={onStudio}>
+        <FilePlus2 size={20}/><span>创作</span>
+      </button>
+      <button className={view==='team'?'on':''} onClick={onTeam}>
+        <Users size={20}/><span>团队</span>
       </button>
       <button className={view==='practice'?'on':''} onClick={onPractice}>
         <GraduationCap size={20}/><span>演练</span>
@@ -156,7 +179,7 @@ function HomeView({ onPick, stats }) {
   return (
     <div className="page home">
       <section className="hero">
-        <div className="hero-badge"><Sparkles size={13}/> FDE 培训与实战平台 · v1.0</div>
+        <div className="hero-badge"><Sparkles size={13}/> 国际化 FDE 实战平台 · V0.5</div>
         <h1>从一个问题开始，<br/><span>掌握一门行业的 AI 落地。</span></h1>
         <p>覆盖 <b>10 个行业</b>、<b>{stats.roles} 个驻场岗位</b>、<b>{stats.faqs} 条</b>干系人高频追问。
            选行业 → 看问题 → 问 Agent → 进演练，把 FDE 的沟通与判断力练成肌肉记忆。</p>
@@ -198,13 +221,14 @@ function HomeView({ onPick, stats }) {
       </div>
 
       <section className="how">
-        <div className="section-head"><div><h2>四步，把知识变成能力</h2><p>从"看懂"到"会用"的进阶路径</p></div></div>
+        <div className="section-head"><div><h2>五步，把知识变成交付</h2><p>从"看懂"到"可复核项目简报"的进阶路径</p></div></div>
         <div className="how-grid">
           {[
             [Compass,'① 选行业','锁定行业场景与硬约束，明确作战边界'],
             [ListTree,'② 看问题','按岗位 × 阶段浏览干系人真实追问'],
             [Bot,'③ 问 Agent','一键获得专家级应答话术与要点'],
-            [GraduationCap,'④ 进演练','角色扮演实战，Agent 点评打分'],
+            [GraduationCap,'④ 进演练','角色扮演实战，逐项检查答案要点'],
+            [BriefcaseBusiness,'⑤ 做项目','沉淀事实与假设，导出项目简报'],
           ].map(([Icon,t,d],i)=>(
             <div className="how-card" key={i}><span className="how-ico"><Icon size={20}/></span><h4>{t}</h4><p>{d}</p></div>
           ))}
@@ -215,7 +239,7 @@ function HomeView({ onPick, stats }) {
 }
 
 // ---------- 行业工作台 ----------
-function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited, onPractice }) {
+function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited, onPractice, onProject }) {
   const [dept, setDept] = useState('all');
   const [stage, setStage] = useState('all');
   const [q, setQ] = useState('');
@@ -255,7 +279,8 @@ function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited
             <div className="wb-kicker">案例 {ind.code} · {ind.modeShort}</div>
             <h1>{ind.name}</h1>
           </div>
-          <button className="btn-ghost wb-practice" onClick={()=>onPractice(ind.id)}><Play size={14}/> 进入演练</button>
+          <button className="btn-ghost wb-practice" onClick={()=>onProject(ind.id)}><BriefcaseBusiness size={14}/> 建立实战项目</button>
+          <button className="btn-ghost" onClick={()=>onPractice(ind.id)}><Play size={14}/> 进入演练</button>
         </div>
         <p className="wb-mode">{ind.mode}</p>
         <div className="wb-grid">
@@ -415,14 +440,14 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
 }
 
 // ---------- 模拟演练场 ----------
-function PracticeView({ onBack, saved }) {
-  const [indId, setIndId] = useState(INDS[0].id);
+function PracticeView({ onBack, initialIndustry, history, setHistory, review, setReview }) {
+  const [indId, setIndId] = useState(initialIndustry || INDS[0].id);
   const [stage, setStage] = useState('all');
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState('');
   const [phase, setPhase] = useState('ask'); // ask | result
   const [score, setScore] = useState(0);
-  const [history, setHistory] = usePersist('practice', []);
+  const [evaluation, setEvaluation] = useState(null);
   const ind = INDS.find(i=>i.id===indId);
 
   const pool = useMemo(()=>{
@@ -430,23 +455,19 @@ function PracticeView({ onBack, saved }) {
     ind.depts.forEach(d=>d.roles.forEach(r=>r.faqs.forEach(f=>{
       if(stage==='all'||f.stage===stage) all.push({...f, dept:d.name, role:r.name});
     })));
-    return all;
-  },[ind, stage]);
+    return all.sort((a,b)=>Number(review.includes(b.id))-Number(review.includes(a.id)));
+  },[ind, stage, review]);
   const cur = pool.length ? pool[idx % pool.length] : null;
 
-  function next(){ setIdx(i=>i+1); setAnswer(''); setPhase('ask'); }
-  function changeInd(id){ setIndId(id); setIdx(0); setAnswer(''); setPhase('ask'); }
+  function next(){ setIdx(i=>i+1); setAnswer(''); setPhase('ask'); setEvaluation(null); }
+  function changeInd(id){ setIndId(id); setIdx(0); setAnswer(''); setPhase('ask'); setEvaluation(null); }
   function evaluate(){
-    // 简易评分：覆盖要点关键词 + 长度 + 结构化表达
-    const a = answer.toLowerCase();
-    const kws = ['结论','x→y','需确认','红线','hitl','一票否决','人工','审计','先','数字','口径','复核'];
-    let s = 40;
-    kws.forEach(k=>{ if(a.includes(k)) s+=6; });
-    if(a.length>80) s+=8; if(a.length>160) s+=8;
-    if(a.includes('首先')||a.includes('第一')) s+=5;
-    s = Math.min(100, s);
+    const result = evaluatePractice(answer, cur.answerPoints);
+    const s = result.score;
+    setEvaluation(result);
     setScore(s); setPhase('result');
-    setHistory(h=>[{ind:ind.name, role:cur.role, q:cur.question, score:s, at:Date.now()},...h].slice(0,50));
+    setHistory(h=>[{ind:ind.name, role:cur.role, q:cur.question, stage:cur.stage, dimensions:result.dimensions, score:s, at:Date.now()},...h].slice(0,50));
+    if(s>=75) setReview(items=>items.filter(id=>id!==cur.id));
   }
 
   return (
@@ -464,7 +485,7 @@ function PracticeView({ onBack, saved }) {
         <label>阶段<select value={stage} onChange={e=>{setStage(e.target.value);setIdx(0);setPhase('ask');}}>
           <option value="all">全部阶段</option>{STAGES.map(([c,n])=><option key={c} value={c}>{c} {n}</option>)}
         </select></label>
-        <span className="prac-count">题池 {pool.length} 题 · 第 {(idx % Math.max(pool.length,1))+1} 题</span>
+        <span className="prac-count">题池 {pool.length} 题 · 第 {(idx % Math.max(pool.length,1))+1} 题 · 待复练 {review.length}</span>
       </div>
 
       {cur && <div className="prac-stage">
@@ -487,14 +508,18 @@ function PracticeView({ onBack, saved }) {
           <div className="feedback">
             <div className={'score '+(score>=75?'good':score>=55?'mid':'low')}>
               <b>{score}</b><span>分</span>
-              <p>{score>=75?'优秀：抓住了结论、量化与红线':score>=55?'良好：要点基本覆盖，再补结构':'进阶：建议按要点清单逐项练习'}</p>
+              <p>{score>=75?'要点覆盖较完整：继续核对事实与表达':score>=55?'已有部分要点：按未覆盖项补充':'需要进阶：围绕本题答案要点重新组织应答'}</p>
             </div>
-            <div className="fb-ref"><h4><Lightbulb size={14}/> 参考答案要点</h4>
-              <ol>{cur.answerPoints.map((p,i)=><li key={i}>{p}</li>)}</ol>
-              <p className="muted">对照你的应答：是否结论先行？是否量化并标注 [需确认]？是否点明红线与 HITL？</p>
+            <div className="fb-ref"><div className="rubric-grid">{[
+              ['business','业务判断',50],['evidence','证据量化',20],['risk','风险边界',15],['action','行动建议',15],
+            ].map(([key,label,weight])=><div key={key}><span>{label} · {weight}%</span><b>{evaluation?.dimensions[key] || 0}</b><div className="bar"><i style={{width:`${evaluation?.dimensions[key] || 0}%`}}/></div></div>)}</div>
+              <h4><Lightbulb size={14}/> 参考答案要点</h4>
+              <ol>{cur.answerPoints.map((p,i)=><li key={i} className={evaluation?.covered[i]?'point-covered':'point-missing'}>{evaluation?.covered[i]?<CheckCircle2 size={14}/>:<Circle size={14}/>}<span>{p}<small>{evaluation?.covered[i]?'文本已覆盖':'建议补充或换一种清晰表达'}</small></span></li>)}</ol>
+              <p className="muted">得分由业务判断 50%、证据量化 20%、风险边界 15%、行动建议 15% 构成。当前为确定性文本匹配，不是语义评分或导师评审；同义表达可能被低估。</p>
             </div>
           </div>
           <div className="prac-actions"><button className="btn-primary" onClick={next}>下一题 <ChevronRight size={15}/></button>
+            <button className="btn-ghost" onClick={()=>setReview(items=>items.includes(cur.id)?items:[...items,cur.id])} disabled={review.includes(cur.id)}><Bookmark size={14}/> {review.includes(cur.id)?'已加入复练':'加入复练'}</button>
             <button className="btn-ghost" onClick={()=>setPhase('ask')}><RotateCcw size={14}/> 重答此题</button></div>
         </>}
       </div>}
@@ -511,13 +536,21 @@ function PracticeView({ onBack, saved }) {
 }
 
 // ---------- 学习进度 ----------
-function ProgressView({ onBack, saved, visited, setSaved, history }) {
+function ProgressView({ onBack, saved, visited, setSaved, history, review, project }) {
   const strongSaved = [...saved];
+  const stageStats = STAGES.map(([id,label])=>{
+    const items=history.filter(h=>h.stage===id);
+    return {id,label,count:items.length,score:items.length?Math.round(items.reduce((s,h)=>s+h.score,0)/items.length):null};
+  });
+  const exportLearning = () => downloadLearningBackup(createLearningBackup({saved,visited,history,review,project}));
   return (
     <div className="page progress">
       <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回行业工作台</button>
       <section className="prac-head"><div><div className="hero-badge"><Trophy size={13}/> 学习进度</div>
-        <h1>你的作战档案。</h1><p>收藏的问题、浏览过的行业与演练成绩，构成你的 FDE 能力画像。</p></div></section>
+        <h1>你的作战档案。</h1><p>收藏的问题、浏览过的行业与演练成绩，构成你的 FDE 能力画像。</p></div>
+        <button className="btn-ghost" onClick={exportLearning}><Download size={15}/> 导出全部学习数据</button></section>
+      <div className="prog-sec mastery-sec"><h3>九阶段掌握度</h3><p className="muted">仅统计带阶段标记的 V0.3+ 练习；分数是文本反馈，不等于现场能力认证。</p>
+        <div className="mastery-grid">{stageStats.map(s=><div key={s.id} className="mastery-item"><span><b>{s.id}</b> {s.label}</span><strong>{s.score===null?'—':s.score}</strong><div className="bar"><i style={{width:`${s.score || 0}%`}}/></div><small>{s.count} 次练习</small></div>)}</div></div>
       <div className="prog-cards">
         <div className="prog-card"><b>{visited.length}</b><span>已探索行业 / 10</span><div className="bar"><i style={{width:visited.length/10*100+'%'}}/></div></div>
         <div className="prog-card"><b>{strongSaved.length}</b><span>收藏问题</span><div className="bar"><i style={{width:Math.min(100,strongSaved.length/2)+'%'}}/></div></div>
@@ -594,6 +627,9 @@ export default function App() {
     const h = window.location.hash.replace(/^#\/?/, '');
     if (h.startsWith('ind/')) return { view:'wb', id:h.slice(4) };
     if (h === 'practice') return { view:'practice', id:null };
+    if (h === 'project') return { view:'project', id:null };
+    if (h === 'studio') return { view:'studio', id:null };
+    if (h === 'team') return { view:'team', id:null };
     if (h === 'progress') return { view:'progress', id:null };
     return { view:'home', id:null };
   };
@@ -602,7 +638,11 @@ export default function App() {
   const [indId, setIndId] = useState(initHash.id);
   const [saved, setSaved] = usePersist('saved', new Set());
   const [visited, setVisited] = usePersist('visited', []);
-  const [history] = usePersist('practice', []);
+  const [history, setHistory] = usePersist('practice', []);
+  const [review, setReview] = usePersist('review', []);
+  const [project, setProject] = usePersist('project', null);
+  const [scenarioPack, setScenarioPack] = usePersist('scenario', createBlankScenario());
+  const [teamToken, setTeamToken] = usePersist('team_token', null);
   const [globalOpen, setGlobalOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const agentAskRef = useRef(null);
@@ -640,9 +680,13 @@ export default function App() {
       {view==='home' && <HomeView onPick={pickInd} stats={stats}/>}
       {view==='wb' && ind && <Workbench ind={ind} onBack={goHome} onAsk={onAsk}
         saved={saved} toggleSave={toggleSave} visited={visited} markVisited={markVisited}
-        onPractice={id=>{setIndId(id);setView('practice');}}/>}
-      {view==='practice' && <PracticeView onBack={goHome}/>}
-      {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history}/>}
+        onPractice={id=>{setIndId(id);setView('practice');}}
+        onProject={id=>{setIndId(id);if(!project)setProject(createProject(INDS.find(i=>i.id===id),STAGES));setView('project');}}/>}
+      {view==='project' && <ProjectView industries={INDS} stages={STAGES} project={project} setProject={setProject} onBack={goHome}/>}
+      {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} onBack={goHome}/>}
+      {view==='team' && <TeamView token={teamToken} setToken={setTeamToken} localProject={project} onBack={goHome}/>}
+      {view==='practice' && <PracticeView onBack={goHome} initialIndustry={indId} history={history} setHistory={setHistory} review={review} setReview={setReview}/>}
+      {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history} review={review} project={project}/>}
       {view==='wb' && !ind && <HomeView onPick={pickInd} stats={stats}/>}
     </>
   );
@@ -656,6 +700,9 @@ export default function App() {
           <main className="mobile-main">{content}</main>
           <BottomNav view={view}
             onHome={goHome}
+            onProject={()=>setView('project')}
+            onStudio={()=>setView('studio')}
+            onTeam={()=>setView('team')}
             onPractice={()=>setView('practice')}
             onProgress={()=>setView('progress')}
             onAgent={()=>setAgentOpen(true)}/>

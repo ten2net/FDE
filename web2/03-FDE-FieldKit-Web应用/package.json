@@ -1,12 +1,13 @@
 {
   "name": "fde-fieldkit",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "team": "node server/index.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -1,6 +1,7 @@
 // 生成 10 行业 × 岗位 × 10 条 FAQ 的数据集
 // 方法：九阶段问题模板库 + 行业/岗位要素注入 + 稳定哈希分散选题
 import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { INDUSTRIES, STAGES } from './industries-config.mjs';
 
 // 稳定哈希：保证同一岗位每次生成结果一致
@@ -142,7 +143,8 @@ const dataset = INDUSTRIES.map(ind => {
   };
 });
 
-fs.writeFileSync('/workspace/fde-toolbox/src/data/industries.json', JSON.stringify({ stages: STAGES, industries: dataset }, null, 2));
+const outputPath = fileURLToPath(new URL('../src/data/industries.json', import.meta.url));
+fs.writeFileSync(outputPath, JSON.stringify({ stages: STAGES, industries: dataset }, null, 2));
 const totalRoles = dataset.reduce((s, d) => s + d.roleCount, 0);
 const totalFaqs = dataset.reduce((s, d) => s + d.faqCount, 0);
 console.log('生成完成：行业', dataset.length, '岗位', totalRoles, 'FAQ', totalFaqs);
