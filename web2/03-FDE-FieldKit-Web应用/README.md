@@ -52,6 +52,8 @@ npm run preview    # 预览构建产物
 
 ## 接入真实 Agent（可选）
 
+完整的 CodeBuddy Agent SDK 技术可行性、任务协议、权限边界和 Vercel 部署路径见 [CodeBuddy Agent 集成与部署方案](docs/CodeBuddy-Agent集成与部署方案.md)（当前仅为方案，尚未实施）。
+
 默认使用内置的「专家知识应答引擎」（基于每条问题预置的回答要点生成），完全离线可用。若要接入真实大模型：
 
 1. 在 `.env` 设置 `VITE_AGENT_API_URL=<你的后端地址>`
