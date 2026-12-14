@@ -8,8 +8,10 @@
 //   落地话术（可直接说）→ 红线/HITL/兜底 → 下一步动作·Owner·证据 → 提醒
 
 // 逐题手写话术表：key = FAQ id，value = 完整规范话术（Markdown）
-// 当前覆盖证券投资行业 110 条；其他行业走下方 buildLocalAnswer 规范回退。
-import SECURITIES_TALKTRACKS from './data/securities-talktracks.json';
+// 自动加载 data/ 下全部 *-talktracks.json（证券 + 其余 9 个行业），合并为一张 id→话术 表。
+// 未命中的问题走下方 buildLocalAnswer 规范回退。
+const TALK_MODULES = import.meta.glob('./data/*-talktracks.json', { eager: true, import: 'default' });
+const TALKTRACKS = Object.assign({}, ...Object.values(TALK_MODULES));
 
 const STAGE_LABEL = {
   S1: '客户画像', S2: '需求拆解', S3: '方案生成', S4: '技术选型',
@@ -175,7 +177,7 @@ async function callRemote(faq, industry, history, apiUrl) {
 // 命中逐题手写话术则原样返回；未命中返回 null 走规范回退。
 function premiumTalkTrack(faq) {
   if (!faq?.id) return null;
-  return SECURITIES_TALKTRACKS[faq.id] || null;
+  return TALKTRACKS[faq.id] || null;
 }
 
 // 本地应答：手写话术优先，否则按 fde-workflow 规范生成。
