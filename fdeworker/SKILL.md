@@ -1,6 +1,6 @@
 ---
 name: fde
-description: 加载本 skill：AI 落地真实项目、私有化部署、需求拆解、模型选型、显存与推理性能、RAG/Agent、POC、合规、成本。
+description: Use when 处理 AI 落地、客户驻场、私有化部署、FieldKit/ADP、赋身接口、演练认证、知识入库，或需要需求拆解、模型选型、POC、合规与成本判断。
 ---
 
 # FDE 前沿部署工程师 Skill
@@ -28,7 +28,19 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 
 ---
 
-## 二、九步工作流与文件路由
+## 二、增强型 FDE 任务路由
+
+遇到驻场装备、FieldKit/ADP、培训认证或知识入库时，先读 `references/15-augmented-fde.md`，再执行下方九步交付流程。按任务输出对应证据，不把技术交付文档当作教学或赋身能力证明。
+
+1. **先选赋身接口再进场。** 按客户准入选择 L2-A 眼镜 / L2-B 手机 / L2-C 内网终端 / L2-D 纸质提示卡；气隙不等于可以戴眼镜，设备禁用不等于放弃结构化交付。
+2. **每条 Agent 应答先标级。** `A · 内部草稿` / `B · 需复核` / `C · 禁止外发`，多级取最高；判断、数字、选型和验收至少为 B，涉敏或未授权内容为 C。
+3. **装备高分不能替代人的能力。** M5/M9 执行 100%→30%→0% 支架撤除和 Force-Off；G1–G4 独立定级，不能平均分互补。
+4. **知识未过 L3 终审不入 RAG。** 提交、同行评审、导师终审、引用验证缺一不可；没有“先灰度再补审”。
+5. **ADP 按 Cloud / Intranet / Airgap 分别验收。** 安装成功不是业务验收，气隙必须有介质审计、断网 24h 与回滚证据；条件未知标 `[需确认]`，不得伪称已部署。
+
+---
+
+## 三、九步工作流与文件路由
 
 按步骤走，每一步有明确交付物和完成标准，未达标不进下一步。每一步按需读取对应参考手册，**不要一次性全读**。
 
@@ -42,7 +54,7 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 | 6 | POC 与验收 | POC 方案 + 验收报告 | `references/01-client-engagement.md`（POC 模板）+ `references/04-inference.md`（评测流程）|
 | 7 | 交付上线 | 灰度报告 + 运行基线 | `references/05-distributed-production-cost.md` |
 | 8 | ROI 度量 | ROI 报告（三维度 + 公式） | `references/01-client-engagement.md` + `references/11-business-workflows.md`（技术指标→财务指标换算）|
-| 9 | 推广扩量 | 扩量计划 + 采纳运营机制 | `references/13-adoption-and-team.md` + `references/01-client-engagement.md` |
+| 9 | 推广扩量 | 扩量计划 + 采纳运营机制 + 待审知识卡片 | `references/13-adoption-and-team.md` + `references/01-client-engagement.md` + `references/15-augmented-fde.md` |
 
 ### 第 4 步选型路由（按需求类型读）
 
@@ -62,16 +74,19 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 | 业务流程编排、企业系统集成、业务指标 ↔ 技术指标 | `references/11-business-workflows.md` |
 | 合规、PII、数据出境、注入防护、审计留痕 | `references/12-compliance-security.md`（速查仍在 `01` 第六节）|
 | 上线后没人用、采纳运营、培训、团队分工 | `references/13-adoption-and-team.md` |
+| 眼镜/语音/免手驻场、设备禁入、Agent 提示分级 | `references/15-augmented-fde.md` |
+| FieldKit/ADP 部署、训练认证、支架撤除、装备失效 | `references/15-augmented-fde.md` |
+| 经验入库、知识评审、版本退役、引用复用 | `references/15-augmented-fde.md` |
 
 ---
 
-## 三、交付物模板
+## 四、交付物模板
 
 给客户出文档时，照 `assets/templates.md` 里的骨架填，不要自创结构。内含：客户画像卡、需求文档、技术方案、竞品对比表、POC 方案、验收报告、ROI 报告；**第 9 节是一组填好的样例**，不确定该写多细就先看它。
 
 ---
 
-## 四、现场速查（最常用的阈值，记不住再翻手册）
+## 五、现场速查（最常用的阈值，记不住再翻手册）
 
 **选型与资源**
 - 权重显存 = 参数量 × 每参数字节（FP16=2 / INT8=1 / INT4=0.5 / FP8=1）
@@ -104,7 +119,7 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 
 ---
 
-## 五、红线清单（每次交付前逐条勾）
+## 六、红线清单（每次交付前逐条勾）
 
 - [ ] 是否含 PII？含则已脱敏且客户已授权，未入模型与日志明文。
 - [ ] 数据是否出境？是则已走合规审批（PIPL）。
@@ -116,7 +131,7 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 
 ---
 
-## 六、什么算"做完了"
+## 七、什么算"做完了"
 
 每个环节结束前，用这三条自查：
 
@@ -128,6 +143,6 @@ description: 加载本 skill：AI 落地真实项目、私有化部署、需求�
 
 ---
 
-## 七、许可与出处
+## 八、许可与出处
 
 本 skill 的部分内容改写自开源项目 [fde-learning](https://github.com/luoboask/fde-learning)（MIT）。完整出处与许可声明见仓库根目录 `THIRD-PARTY-NOTICE.md`。

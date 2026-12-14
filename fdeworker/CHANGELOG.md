@@ -2,6 +2,21 @@
 
 本文件的格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-12-14
+
+依据 `web2/FDE2.3培养方案.md` 增加增强型 FDE 作战能力。
+
+### 新增
+
+- `references/15-augmented-fde.md`：L2-A/B/C/D 赋身接口、Agent A/B/C 输出分级、ADP Cloud/Intranet/Airgap、支架撤除与 Force-Off、G1–G4 独立认证、知识四级门禁与版本退役。
+- `SKILL.md`：增加增强任务路由和触发关键词，保留原九步项目交付流程。
+- `assets/templates.md`：新增赋身驻场卡、ADP 验收记录、四维训练评估和知识沉淀门禁卡。
+
+### 验证
+
+- 以气隙驻场、压缩认证、未审知识入库和三套 ADP 部署四个场景做修改前后对照。
+- 基线发现缺少具体接口/输出分级、支架密度、L3 前灰度入库和分形态验收；优化后按同场景复测。
+
 ## [1.0.0] - 2026-09-25
 
 首个公开发布版本。

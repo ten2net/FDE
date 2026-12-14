@@ -27,7 +27,7 @@
 - `web2/01-需求问题清单/`、`web2/02-客户访谈脚本/`：军工船舶科研院所脱敏教学案例的 Markdown 与独立 HTML 交付物。
 - `web2/03-FDE-FieldKit-Web应用/`：覆盖 10 个行业的独立培训应用，详见下文“FieldKit 架构”。
 - `wechat-articles/scripts/`：Python 抓取、提取、DeepSeek 整理、校验和发布脚本。
-- `fdeworker/SKILL.md`：Skill 入口和九步工作流；`fdeworker/references/` 是按需读取的专题手册，`fdeworker/assets/` 含交付模板。
+- `fdeworker/SKILL.md`：Skill 入口、增强任务路由和九步工作流；`fdeworker/references/` 是按需读取的专题手册，`references/15-augmented-fde.md` 对应 FDE2.3 赋身、ADP、认证与知识治理，`fdeworker/assets/` 含交付模板。
 
 ## 环境与关键配置
 

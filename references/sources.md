@@ -63,6 +63,7 @@
 | S40 | AG-UI Protocol | https://docs.copilotkit.ai/ag-ui/introduction | [AG-UI](../docs/10-概念课程/02-检索与Agent/28-AG-UI协议.md) |
 | S41 | Agent Payments Protocol (AP2) | https://ap2-protocol.org/ap2/specification/ | [AP2](../docs/10-概念课程/02-检索与Agent/29-AP2智能体支付协议.md) |
 | S42 | TypeSafe Jev / System One | https://www.jevtypesafeai.com/decision-model | [System One / Jev](../docs/10-概念课程/01-LLM与GenAI基础/31-System-One决策模型Jev.md) |
+| S43 | FDE2.3 培养方案 | https://www.workbuddy.cn/space/d/dgxAkJNrhfujLQFDsN37zi（用户提供原文 `web2/FDE2.3培养方案.md`） | [增强型 FDE 作战规范](../fdeworker/references/15-augmented-fde.md) |
 
 ## 公众号系列（原文离线存档）
 
@@ -87,4 +88,4 @@ Awesome FDE 相关中文篇为**翻译整理**，版权与署名归原策展人�
 
 ---
 
-最后更新：2026-11-29（追加 12/13 公众号系列原文存档）
+最后更新：2026-12-14（追加 FDE2.3 培养方案与增强型 FDE 作战规范）
