@@ -1,0 +1,38 @@
+# FieldKit Agent API（方案 A 后端）本地/服务器运行方式
+# 用法：
+#   1) 复制 .env.example 为 .env 并填写 CODEBUDDY_API_KEY / FIELDKIT_ORIGIN
+#   2) docker compose up -d --build
+#   3) curl http://127.0.0.1:4175/api/healthz  （应返回 {"ok":true,...}）
+services:
+  agent-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fieldkit-agent-api:local
+    container_name: fieldkit-agent-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4175}:4175"
+    env_file:
+      - .env
+    environment:
+      # 容器内固定值；.env 中同名项以这里为准
+      HOST: 0.0.0.0
+      PORT: 4175
+      CODEBUDDY_CODE_PATH: /usr/local/bin/codebuddy
+      CODEBUDDY_INTERNET_ENVIRONMENT: ${CODEBUDDY_INTERNET_ENVIRONMENT:-internal}
+      # 前端 Vercel 域名，逗号外不要加空格；本地调试可设 http://localhost:5173
+      FIELDKIT_ORIGIN: ${FIELDKIT_ORIGIN:-http://localhost:5173}
+    volumes:
+      # 任务队列、产物、团队数据持久化（重启不丢）
+      - .data:/app/.data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4175/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 2G

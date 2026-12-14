@@ -9,7 +9,7 @@ import {
   Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users, Network,
 } from 'lucide-react';
 import data from './data/industries.json';
-import { askAgent, STAGE_LABEL } from './agent.js';
+import { askAgent, askAgentJob, submitApproval, cancelJob, artifactUrl, STAGE_LABEL } from './agent.js';
 import ProjectView from './ProjectView.jsx';
 import { evaluatePractice, createProject } from './project.js';
 import { createLearningBackup, downloadLearningBackup, migratePracticeHistory } from './learning.js';
@@ -431,6 +431,8 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
   const [input, setInput] = useState('');
   const bodyRef = useRef(null);
   const curIndRef = useRef(defaultIndustry);
+  const msgIdRef = useRef(0);
+  const remoteOn = !!(import.meta.env.VITE_AGENT_API_URL || import.meta.env.VITE_AGENT_API_BASE);
 
   useEffect(()=>{ curIndRef.current = defaultIndustry; },[defaultIndustry]);
   useEffect(()=>{
@@ -441,10 +443,62 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
   async function submit(faq, ind, role, customText) {
     if(!ind) return;
     const qText = customText || faq.question;
+    const faqObj = faq || {question:qText, answerPoints:[], stage:'S2'};
+
+    // 远程 Agent：流式渲染 + 工具活动 + 人工审批 + 产物
+    if (remoteOn) {
+      const userKey = `u${++msgIdRef.current}`;
+      const agentKey = `a${msgIdRef.current}`;
+      setMsgs(m=>[
+        ...m,
+        {id:userKey, role:'user', text:qText, stage:faqObj.stage, roleName:role?.name},
+        {id:agentKey, role:'agent', html:'', streaming:true, tools:[], approvals:[], artifacts:[], jobId:null},
+      ]);
+      setTyping(true);
+      let acc = '';
+      const patch = (fn) => setMsgs(m=>m.map(x => x.id === agentKey ? fn(x) : x));
+      try {
+        await askAgentJob({
+          faq: faqObj, industry: ind, question: qText,
+          onJob:(jobId)=> patch(x => ({...x, jobId})),
+          onEvent:(ev)=>{
+            if (ev.type.startsWith('job.')) {
+              const st = ev.type.slice(4);
+              if (['queued','running','retry','cancelled','timeout','interrupted','failed'].includes(st)) {
+                patch(x => ({...x, jobStatus: st}));
+              }
+            } else if (ev.type === 'assistant.delta' && ev.text) {
+              acc += ev.text;
+              const text = acc;
+              patch(x => ({...x, html: mdToHtml(text)}));
+            } else if (ev.type === 'tool.started') {
+              patch(x => ({...x, tools:[...(x.tools||[]), {id:ev.toolUseId||`t${Date.now()}`, name:ev.toolName, input:ev.input, status:'running'}]}));
+            } else if (ev.type === 'tool.completed') {
+              patch(x => ({...x, tools:(x.tools||[]).map(t => (ev.toolUseId ? t.id===ev.toolUseId : t.name===ev.toolName && t.status==='running') ? {...t, status: ev.error ? 'error' : 'done', durationMs: ev.durationMs, error: ev.error} : t)}));
+            } else if (ev.type === 'approval.required') {
+              patch(x => ({...x, approvals:[...(x.approvals||[]), {id:ev.approvalId, toolName:ev.toolName, reason:ev.reason, input:ev.input, timeoutMs:ev.timeoutMs, status:'pending'}]}));
+            } else if (ev.type === 'approval.decided' || ev.type === 'approval.timeout') {
+              patch(x => ({...x, approvals:(x.approvals||[]).map(a => a.id===ev.approvalId ? {...a, status: ev.decision || 'timeout'} : a)}));
+            } else if (ev.type === 'artifact.created') {
+              patch(x => ({...x, artifacts:[...(x.artifacts||[]), {name:ev.name, path:ev.path}]}));
+            }
+          },
+          onStatus:(s)=>{ if (['completed','failed','cancelled','interrupted'].includes(s)) setTyping(false); },
+        });
+        setTyping(false);
+        patch(x => ({...x, html: acc ? mdToHtml(acc) : '<p>（无应答内容）</p>', streaming:false}));
+      } catch(e) {
+        setTyping(false);
+        patch(x => ({...x, html:`<p>应答出错：${e.message}</p>`, streaming:false}));
+      }
+      return;
+    }
+
+    // 本地回退：一次性整段渲染
     setMsgs(m=>[...m, {role:'user', text:qText, stage:faq?.stage, roleName:role?.name}]);
     setTyping(true);
     try {
-      const ans = await askAgent({ faq: faq||{question:qText,answerPoints:[],stage:'S2'}, industry:ind });
+      const ans = await askAgent({ faq: faqObj, industry:ind });
       setTyping(false);
       setMsgs(m=>[...m, {role:'agent', html:mdToHtml(ans)}]);
     } catch(e) {
@@ -477,14 +531,38 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
           </div>
         </div>}
         {msgs.map((m,i)=> m.role==='user' ? (
-          <div className="msg user" key={i}>
+          <div className="msg user" key={m.id || i}>
             {m.stage && <span className="msg-tag">{m.stage} {STAGE_LABEL[m.stage]}</span>}
             <div className="bubble">{m.text}</div>
           </div>
         ) : (
-          <div className="msg agent" key={i}>
+          <div className="msg agent" key={m.id || i}>
             <span className="mini-avatar"><Bot size={13}/></span>
-            <div className="bubble md" dangerouslySetInnerHTML={{__html:m.html}}/>
+            <div className="agent-msg-wrap">
+              {(m.jobStatus && m.jobStatus !== 'completed') && <div className="agent-job-status">
+                <span className={`job-status s-${m.jobStatus}`}>{{queued:'排队中',running:'执行中',retry:'重试中',cancelled:'已取消',timeout:'已超时',interrupted:'已中断',failed:'失败'}[m.jobStatus] || m.jobStatus}</span>
+                {['queued','running','retry'].includes(m.jobStatus) && m.jobId && <button className="job-cancel" onClick={()=>cancelJob(m.jobId).catch(()=>{})}>取消</button>}
+              </div>}
+              <div className={`bubble md${m.streaming ? ' streaming' : ''}`} dangerouslySetInnerHTML={{__html:m.html}}/>
+              {!!(m.tools||[]).length && <div className="agent-tools">
+                {m.tools.map(t => <div className={`agent-tool ${t.status}`} key={t.id} title={t.input}>
+                  <span className="agent-tool-dot"/>{t.name}
+                  <small>{t.status==='running' ? '运行中' : t.status==='error' ? '失败' : `${t.durationMs||0}ms`}</small>
+                </div>)}
+              </div>}
+              {!!(m.artifacts||[]).length && <div className="agent-artifacts">
+                {m.artifacts.map((a,ai)=><a key={ai} href={artifactUrl(m.jobId, a.name)} download title={a.path}>下载产物：{a.name}</a>)}
+              </div>}
+              {(m.approvals||[]).filter(a=>a.status==='pending').map(a => <div className="agent-approval" key={a.id}>
+                <div className="approval-head"><b>需要人工批准</b><small>{a.toolName}</small></div>
+                <div className="approval-reason">{a.reason}</div>
+                <div className="approval-input">{a.input}</div>
+                <div className="approval-actions">
+                  <button className="approve" onClick={()=>submitApproval(m.jobId, a.id, 'allow').catch(()=>{})}>允许</button>
+                  <button className="deny" onClick={()=>submitApproval(m.jobId, a.id, 'deny').catch(()=>{})}>拒绝</button>
+                </div>
+              </div>)}
+            </div>
           </div>
         ))}
         {typing && <div className="msg agent"><span className="mini-avatar"><Bot size={13}/></span>

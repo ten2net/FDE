@@ -30,7 +30,7 @@
 
 - **Vite 6 + React 18**（纯前端，可静态部署，开箱即用）
 - **lucide-react** 矢量图标
-- localStorage 持久化，无后端依赖
+- localStorage 持久化；核心功能无后端依赖，Agent/团队协作可选接入独立 Node 服务
 - 单页 + hash 路由（`#/ind/defense`、`#/project`、`#/studio`、`#/practice`、`#/progress`），链接可分享
 
 ## 运行
@@ -52,13 +52,14 @@ npm run preview    # 预览构建产物
 
 ## 接入真实 Agent（可选）
 
-完整的 CodeBuddy Agent SDK 技术可行性、任务协议、权限边界和 Vercel 部署路径见 [CodeBuddy Agent 集成与部署方案](docs/CodeBuddy-Agent集成与部署方案.md)（当前仅为方案，尚未实施）。
+完整的 CodeBuddy Agent SDK 技术可行性、任务协议、权限边界和 Vercel 部署路径见 [CodeBuddy Agent 集成与部署方案](docs/CodeBuddy-Agent集成与部署方案.md)（落地顺序第 1–4 步已实施）。
 
-默认使用内置的「专家知识应答引擎」（基于每条问题预置的回答要点生成），完全离线可用。若要接入真实大模型：
+默认使用内置的「专家知识应答引擎」（基于每条问题预置的回答要点生成），完全离线可用。若要接入真实 Agent（任务协议 + SSE 流式）：
 
-1. 在 `.env` 设置 `VITE_AGENT_API_URL=<你的后端地址>`
-2. 后端接收 `{ question, stage, industry, context, keyPoints, history }`，返回 `{ answer }`（Markdown 文本）
-3. 详见 `src/agent.js` 的 `callRemote`（含鉴权与 payload 约定占位）
+1. 设置 `VITE_AGENT_API_BASE=<你的后端地址>/api`（如 `https://your-api.example.com/api`）；本地 `npm run dev` 不设也能走 Vite proxy 到本机 4175
+2. 前端 POST `/api/agent/jobs` 提交 `{ faqId, question, industryId, projectId }` → 返回 `{ jobId, status }`，再通过 `GET /api/agent/jobs/:id/events` 接收 SSE 事件（`assistant.delta` / `tool.*` / `approval.required` / `artifact.created` / `job.completed|failed`）
+3. 后端按 `faqId` 从 `industries.json` 注入真实字段 `answerPoints`（不信任浏览器提交的 keyPoints），工具分级 + 人工审批 + 产物下载 + 队列/配额/超时/取消/重试/幂等均已实现
+4. 详见 `src/agent.js` 的 `askAgentJob` 与 `server/agent.mjs`
 
 ## 目录结构
 
@@ -87,6 +88,44 @@ fde-toolbox/
 2. 或在 `scripts/gen-data.mjs` 的问题模板库 `T` 中增补各阶段问法
 3. 运行 `node scripts/gen-data.mjs` 重新生成 `src/data/industries.json`
 4. 数据为确定性生成（稳定哈希选题），可复现
+
+## 部署（方案 A：Vercel 前端 + 独立 Node Agent 服务）
+
+前端静态托管在 Vercel，Agent API 运行在独立 Node 服务（容器）。两者通过 HTTPS 通信，令牌只留在服务端。
+
+### 1. 后端（你的服务器 / 虚拟机）
+
+```bash
+cp .env.example .env
+# 填写 CODEBUDDY_API_KEY、FIELDKIT_ORIGIN（= Vercel 前端域名）等
+docker compose up -d --build
+curl http://127.0.0.1:4175/api/healthz   # {"ok":true,...}
+```
+
+- 镜像固定 Node 22、CodeBuddy CLI `2.191.1`、`@tencent-ai/agent-sdk@0.3.313`，非 root 运行。
+- `.data/` 挂载为卷：任务队列、产物、团队数据重启不丢。
+- 生产务必设 `CODEBUDDY_API_KEY`（个人 API Key）或改用企业 OAuth；`FIELDKIT_ORIGIN` 设为 Vercel 域名以通过 CORS。
+- 生产务必显式设置 `CODEBUDDY_MODEL`（或 `AGENT_MODEL`）为该 API Key 账户支持的模型 ID（如 `deepseek-v4.1-flash`）；API Key 账户的默认模型可能不可用，表现为 CLI 报 `model ... service info not found`。
+- 详细环境变量见 `.env.example`；认证/权限/网络区域/合规注意事项见方案文档第 4、5 节。
+
+### 2. 前端（Vercel）
+
+1. 在 Vercel 新建项目，Root Directory 设为 `web2/03-FDE-FieldKit-Web应用`（框架 Vite，配置见 `vercel.json`）。
+2. 在 Vercel 项目环境变量设置 `VITE_AGENT_API_BASE=https://<你的后端域名>/api`。
+3. 在 GitHub 仓库 Secrets 配置：
+   - `VERCEL_TOKEN`（Vercel → Settings → Tokens）
+   - `VERCEL_ORG_ID`、`VERCEL_PROJECT_ID`（项目 `.vercel/project.json` 或 `vercel link` 后获取）
+   - `FIELDKIT_AGENT_API_BASE`（同 `VITE_AGENT_API_BASE`）
+4. 推送到 `main` 会触发 `.github/workflows/fieldkit-vercel.yml` 构建部署；也可在 Actions 手动触发。
+
+> 未配置上述 Secrets 时，CI 会跳过/失败但不影响本地开发；纯静态功能仍可用。真正的公网部署由你在 Vercel 与服务器上完成，本仓库不直接推送生产环境。
+
+### 3. 验证清单
+
+- `GET /api/healthz` 公开健康检查返回 200。
+- 登录后在 Agent 面板提问，观察 SSE 事件与流式渲染；需要写文档时确认审批卡片出现并可批准/拒绝。
+- Vercel 域名访问前端无 CORS 报错；浏览器控制台无 `VITE_` 密钥泄露（服务端密钥绝不以 `VITE_` 开头）。
+- 服务器重启后 `.data` 仍在，中断任务可在控制台恢复。
 
 ## 设计说明
 

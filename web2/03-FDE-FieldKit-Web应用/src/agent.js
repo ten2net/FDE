@@ -185,11 +185,165 @@ function localAnswer(faq, industry) {
   return premiumTalkTrack(faq) || buildLocalAnswer(faq, industry);
 }
 
+// ---- 任务协议（SSE）----
+// 后端 base：默认走本站 /api（vite 已 proxy 到 node 服务）；可用 VITE_AGENT_API_BASE 覆盖。
+const AGENT_API_BASE = import.meta.env?.VITE_AGENT_API_BASE || '/api';
+
+// usePersist 以 JSON.stringify 存储到 localStorage['fdekit_team_token']
+function getTeamToken() {
+  try {
+    const raw = localStorage.getItem('fdekit_team_token');
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return typeof value === 'string' ? value : null;
+  } catch { return null; }
+}
+
+// 通过任务协议调用 Agent：POST 建任务 → SSE 接收事件 → onEvent 逐事件回调。
+// 返回 Promise<{ jobId, answer, status }>。SSE 失败时回退轮询任务状态。
+export function askAgentJob({ faq, industry, question, projectId, onEvent, onStatus, onJob } = {}) {
+  const token = getTeamToken();
+  const qText = question || faq?.question;
+  if (!qText) return Promise.reject(new Error('缺少问题文本'));
+
+  const payload = {
+    faqId: faq?.id || undefined,
+    industryId: industry?.id || undefined,
+    question: qText,
+    projectId: projectId || undefined,
+  };
+
+  return fetch(`${AGENT_API_BASE}/agent/jobs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(payload),
+  })
+    .then(res => {
+      if (!res.ok) throw new Error(`创建任务失败 (${res.status})`);
+      return res.json();
+    })
+    .then(({ jobId, status }) => {
+      onJob?.(jobId);
+      onStatus?.(status);
+      return consumeEvents(jobId, token, onEvent, onStatus);
+    });
+}
+
+// 人工审批决定：allow / deny
+export function submitApproval(jobId, approvalId, decision) {
+  const token = getTeamToken();
+  return fetch(`${AGENT_API_BASE}/agent/jobs/${jobId}/approvals`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ approvalId, decision }),
+  }).then(async res => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || '审批提交失败');
+    return data;
+  });
+}
+
+// 取消任务
+export function cancelJob(jobId) {
+  const token = getTeamToken();
+  return fetch(`${AGENT_API_BASE}/agent/jobs/${encodeURIComponent(jobId)}/cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  }).then(async res => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || '取消失败');
+    return data;
+  });
+}
+
+// 产物下载地址（带 token，供 <a download> 使用）
+export function artifactUrl(jobId, name) {
+  const token = getTeamToken();
+  return `${AGENT_API_BASE}/agent/jobs/${encodeURIComponent(jobId)}/artifacts/${encodeURIComponent(name)}${token ? `?token=${encodeURIComponent(token)}` : ''}`;
+}
+
+function consumeEvents(jobId, token, onEvent, onStatus) {
+  return new Promise((resolve, reject) => {
+    let answer = '';
+    let finished = false;
+    const tokenQuery = token ? `?token=${encodeURIComponent(token)}` : '';
+    let es;
+    try {
+      es = new EventSource(`${AGENT_API_BASE}/agent/jobs/${jobId}/events${tokenQuery}`);
+    } catch (e) {
+      return pollFallback(jobId, token, onEvent, onStatus, resolve, reject);
+    }
+
+    const finish = (status, error) => {
+      if (finished) return;
+      finished = true;
+      es.close();
+      onStatus?.(status);
+      if (error) reject(new Error(error));
+      else resolve({ jobId, answer, status });
+    };
+
+    es.onmessage = (e) => {
+      // 兜底：未具名事件（如 : ping 不会触发）也尝试解析
+      try { handleEvent(JSON.parse(e.data)); } catch {}
+    };
+    const namedTypes = [
+      'job.started', 'job.queued', 'job.running', 'job.result', 'job.completed', 'job.failed',
+      'job.cancelled', 'job.timeout', 'job.retry', 'job.error', 'job.interrupted', 'done',
+      'tool.started', 'tool.completed', 'approval.required', 'approval.decided', 'approval.timeout', 'artifact.created',
+    ];
+    namedTypes.forEach(type => es.addEventListener(type, (e) => {
+      try { handleEvent(JSON.parse(e.data)); } catch {}
+    }));
+    function handleEvent(ev) {
+      onEvent?.(ev);
+      if (ev.type === 'assistant.delta') answer += ev.text || '';
+      if (ev.type === 'assistant.delta' && ev.text) onStatus?.('streaming');
+      if (ev.type === 'job.completed' || ev.type === 'done') finish('completed');
+      if (ev.type === 'job.failed') finish('failed', ev.error || '任务失败');
+      if (ev.type === 'job.cancelled') finish('cancelled', '任务已取消');
+      if (ev.type === 'job.interrupted') finish('interrupted', '服务重启中断，可在控制台恢复');
+    }
+    es.onerror = () => {
+      // SSE 中断（网络/代理）：关闭后回退轮询，避免结果丢失
+      es.close();
+      pollFallback(jobId, token, onEvent, onStatus, resolve, reject);
+    };
+  });
+}
+
+// SSE 不可用时的轮询回退：按 seq 去重回放历史事件
+function pollFallback(jobId, token, onEvent, onStatus, resolve, reject) {
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  let lastSeq = 0;
+  let answer = '';
+  const tick = async () => {
+    try {
+      const res = await fetch(`${AGENT_API_BASE}/agent/jobs/${jobId}`, { headers });
+      if (!res.ok) throw new Error(`查询任务失败 (${res.status})`);
+      const job = await res.json();
+      onStatus?.(job.status);
+      for (const ev of job.events || []) {
+        if (ev.seq <= lastSeq) continue;
+        lastSeq = ev.seq;
+        onEvent?.(ev);
+        if (ev.type === 'assistant.delta') answer += ev.text || '';
+      }
+      if (job.status === 'completed') return resolve({ jobId, answer, status: 'completed' });
+      if (job.status === 'failed') return reject(new Error(job.error || '任务失败'));
+      setTimeout(tick, 1200);
+    } catch (e) { reject(e); }
+  };
+  tick();
+}
+
 export async function askAgent({ faq, industry, history = [] }) {
-  const apiUrl = import.meta.env?.VITE_AGENT_API_URL;
-  if (apiUrl) {
-    try { return await callRemote(faq, industry, history, apiUrl); }
-    catch (e) { return `## 说明\n远程 Agent 暂不可用（${e.message}），以下为本地 FDE 规范应答：\n\n` + localAnswer(faq, industry); }
+  // 配置了远程 Agent 时优先走任务协议（SSE）；不可用则回退本地 FDE 规范应答。
+  if (import.meta.env?.VITE_AGENT_API_URL || import.meta.env?.VITE_AGENT_API_BASE) {
+    try {
+      const { answer } = await askAgentJob({ faq, industry });
+      return answer;
+    } catch (e) { return `## 说明\n远程 Agent 暂不可用（${e.message}），以下为本地 FDE 规范应答：\n\n` + localAnswer(faq, industry); }
   }
   return localAnswer(faq, industry);
 }

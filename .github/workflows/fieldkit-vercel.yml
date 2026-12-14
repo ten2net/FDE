@@ -1,0 +1,61 @@
+name: Deploy FieldKit Web to Vercel
+
+# 方案 A 前端部署：Vite/React 前端托管在 Vercel，Agent API 运行在独立 Node 服务。
+# 需先在 Vercel 创建项目（Root Directory = web2/03-FDE-FieldKit-Web应用），
+# 并在 GitHub Secrets 配置：VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID / FIELDKIT_AGENT_API_BASE。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web2/03-FDE-FieldKit-Web应用/**'
+      - '.github/workflows/fieldkit-vercel.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: fieldkit-vercel
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web2/03-FDE-FieldKit-Web应用
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # 浏览器端 Agent API 地址（独立 Node 后端公网地址），构建时注入
+      VITE_AGENT_API_BASE: ${{ secrets.FIELDKIT_AGENT_API_BASE }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web2/03-FDE-FieldKit-Web应用/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --registry=https://registry.npmjs.org/
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel project settings
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build with Vite
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy to Vercel
+        id: deploy
+        run: |
+          URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $URL"
+
+      - name: Summary
+        run: echo "Vercel 前端已部署：${{ steps.deploy.outputs.url }}"

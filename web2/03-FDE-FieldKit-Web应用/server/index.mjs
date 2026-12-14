@@ -3,6 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAgentRoutes } from './agent.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dataDir = path.join(root, '.data');
@@ -55,6 +56,10 @@ function json(res, status, body, origin) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
   res.end(JSON.stringify(body));
 }
+
+// Agent 路由单例：industries 只读一次，任务状态在 agent.mjs 内以 Map 维护。
+const agentIndustries = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'industries.json'), 'utf8')).industries || [];
+const agentRoute = createAgentRoutes({ industries: agentIndustries, projects: db.projects, json, origin: allowedOrigin });
 async function body(req) {
   let text = '';
   for await (const chunk of req) {
@@ -63,8 +68,9 @@ async function body(req) {
   }
   return text ? JSON.parse(text) : {};
 }
-function authenticated(req) {
-  const token = req.headers.authorization?.replace(/^Bearer /, '');
+function authenticated(req, url) {
+  // 普通接口走 Authorization header；EventSource 无法自定义 header，SSE 用 ?token= 回退。
+  const token = req.headers.authorization?.replace(/^Bearer /, '') || url?.searchParams?.get('token');
   const session = db.sessions.find(item => item.token === token);
   return db.users.find(user => user.id === session?.userId);
 }
@@ -77,6 +83,10 @@ const server = http.createServer(async (req, res) => {
   }
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (!url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found' }, origin);
+  // 容器/负载均衡健康检查：公开、无认证、不暴露敏感信息（方案 A 部署用）
+  if (req.method === 'GET' && url.pathname === '/api/healthz') {
+    return json(res, 200, { ok: true, service: 'fieldkit-agent-api', at: new Date().toISOString() }, origin);
+  }
   try {
     if (req.method === 'POST' && url.pathname === '/api/auth/register') {
       const input = await body(req);
@@ -103,8 +113,16 @@ const server = http.createServer(async (req, res) => {
       saveDb();
       return json(res, 200, { token, user: publicUser(user) }, origin);
     }
-    const user = authenticated(req);
+    const user = authenticated(req, url);
     if (!user) return json(res, 401, { error: '请先登录' }, origin);
+
+    // Agent 路由：按 faqId 注入上下文、SDK 调用、任务协议。
+    // industries 从构建产物读取；projects/db 复用团队服务的持久化数据。
+    if (url.pathname.startsWith('/api/agent/')) {
+      await agentRoute(req, res, url, user);
+      if (res._agentHandled || res.writableEnded) return; // agent 路由已自行响应（含 SSE 长连接）
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, state(user), origin);
     if (req.method === 'POST' && url.pathname === '/api/organizations') {
       const input = await body(req);

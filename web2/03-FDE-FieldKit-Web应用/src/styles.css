@@ -236,10 +236,39 @@ main{min-height:calc(100vh - 64px)}
 .bubble.md code{background:var(--surface);padding:1px 5px;border-radius:4px;color:var(--amber);font-size:11.5px}
 .bubble.md strong{color:var(--ink)}
 .bubble.md .gap{height:8px}
+.bubble.streaming::after{content:'▌';color:var(--brand);animation:blink 1s step-end infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
 .typing{display:flex;gap:4px;align-items:center;padding:14px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:bounce .9s infinite alternate}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes bounce{to{transform:translateY(-6px);opacity:.5}}
+.agent-msg-wrap{max-width:100%;min-width:0}
+.agent-job-status{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.job-status{font-size:10.5px;border-radius:6px;padding:2px 7px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.job-status.s-running,.job-status.s-retry{color:var(--cyan);border-color:var(--cyan)}
+.job-status.s-cancelled,.job-status.s-timeout,.job-status.s-interrupted,.job-status.s-failed{color:#c62828;border-color:#c62828}
+.job-cancel{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:10.5px;cursor:pointer}
+.job-cancel:hover{border-color:#c62828;color:#c62828}
+.agent-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.agent-tool{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:11px;color:var(--ink)}
+.agent-tool small{opacity:.65;font-size:10px}
+.agent-tool-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.agent-tool.running .agent-tool-dot{background:var(--cyan);animation:blink .9s step-end infinite}
+.agent-tool.done .agent-tool-dot{background:#2e7d32}
+.agent-tool.error .agent-tool-dot{background:#c62828}
+.agent-artifacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.agent-artifacts a{font-size:11px;color:var(--brand);text-decoration:none;border:1px dashed var(--brand);border-radius:7px;padding:4px 8px}
+.agent-artifacts a:hover{background:var(--brand-soft)}
+.agent-approval{margin-top:8px;border:1px solid var(--amber);background:var(--brand-soft);border-radius:9px;padding:9px 11px;font-size:12px}
+.approval-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.approval-head b{color:var(--amber)}
+.approval-head small{opacity:.7}
+.approval-reason{margin-bottom:4px}
+.approval-input{font-family:monospace;font-size:10.5px;opacity:.8;max-height:56px;overflow:auto;background:var(--surface);padding:5px 7px;border-radius:5px}
+.approval-actions{display:flex;gap:7px;margin-top:8px}
+.approval-actions button{border:0;border-radius:6px;padding:5px 13px;font-size:11.5px;cursor:pointer}
+.approval-actions .approve{background:#2e7d32;color:#fff}
+.approval-actions .deny{background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
 .agent-input{display:flex;gap:8px;padding:14px;border-top:1px solid var(--line)}
 .agent-input input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:var(--ink);outline:none;font-size:13px}
 .agent-input input:focus{border-color:var(--brand)}

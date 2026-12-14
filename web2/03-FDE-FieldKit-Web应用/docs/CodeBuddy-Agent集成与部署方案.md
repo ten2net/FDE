@@ -1,8 +1,8 @@
 # CodeBuddy Agent SDK 集成与 Vercel 部署方案
 
-> 状态：技术方案与可行性分析，尚未实施。
+> 状态：技术方案 + 落地顺序第 1–4 步已实施，方案 A 部署配置已就绪（见文末「实施记录」）。
 >
-> 记录日期：2026-12-13。SDK、Vercel 限制和认证政策可能变化，实施前应重新核对官方文档并锁定依赖版本。
+> 记录日期：2026-12-13；实施记录：2026-12-14。SDK、Vercel 限制和认证政策可能变化，实施前应重新核对官方文档并锁定依赖版本。
 
 ## 1. 结论
 
@@ -201,3 +201,85 @@ Node 可用 → CLI 可执行 → SDK 可加载 → API 认证成功 → 测试 
 - [Vercel Sandbox 文档](https://vercel.com/docs/vercel-sandbox)
 
 以上环境数值是核查时快照，不构成未来版本仍适用的保证。
+
+## 8. 实施记录
+
+### 8.1 第 1 步：本地 Node 服务接通 SDK（2026-12-14 已完成）
+
+实现位置：`server/agent.mjs` + `server/index.mjs`，SDK 以精确版本 `@tencent-ai/agent-sdk@0.3.313` 安装（package.json 锁定，不用自动升级）。
+
+- 依赖：本机 Node v24.15.0；CodeBuddy CLI 2.191.1；SDK 0.3.313。
+- 认证：当前本机走 CLI 已登录态（`auth: cli-login`），未设置 `CODEBUDDY_API_KEY`。生产按方案 4.1 改用服务端 API Key 或企业 OAuth。
+- 接口：
+  - `GET /api/agent/health`：返回 Node/SDK/CLI/环境/认证方式版本信息。
+  - `POST /api/agent/probe`：一次性最小 query，验证 CLI 可执行且认证可用。
+  - `POST /api/agent/jobs`：`{ faqId, question, projectId }` → `{ jobId, status: 'running' }`。
+  - `GET /api/agent/jobs/:id`：任务状态 + `events[]` + `answer`（SSE 的前身，待第 2 步升级）。
+- 安全约束：`permissionMode: 'default'`、`tools: []`（最小闭环禁用全部内置工具）、`maxTurns=3`、`maxBudgetUsd=0.5`、`environment: 'internal'`；不加载用户本机 MCP/Skills/配置；不传浏览器提交的 `keyPoints`，按 `faqId` 从 `industries.json` 的 `depts[].roles[].faqs[]` 读取真实字段 `answerPoints` 注入 system prompt。
+- 任务落盘：`.data/agent-jobs/<jobId>/job.json` 与 `answer.md`（已 gitignore）。
+
+实测结果（证券投资 FAQ `securities-387148072-S1-0`）：
+
+- health 正常；SDK 最小 query 返回「收到」，cost 无异常。
+- 完整任务 `subtype=success`、`turns=3`、`duration≈72s`，answer 约 1857 字，按 FDE 八段规范输出，含 `[需确认]` 标注与 HITL 红线。
+- 结论：本地闭环（faqId → 后端注入 answerPoints → SDK 生成带规范应答）跑通；但单次 60–75s 延迟偏高，第 2 步应改为 SSE 实时推送 delta，并评估 `/api/agent/probe` 与任务并发时的 CLI 子进程资源占用。
+
+### 8.2 第 2 步：任务协议升级为 SSE（2026-12-14 已完成）
+
+- 后端新增 `GET /api/agent/jobs/:id/events`（`text/event-stream`），事件带递增 `seq`（即 SSE `id:`），支持 `Last-Event-ID` 断线重连；任务终态推 `done` 并关闭，15s 心跳防代理超时。
+- 事件类型：`job.started`、`assistant.delta`、`job.result`、`job.completed`、`job.failed`、`done`。任务创建支持可选 `faqId`，自由追问（仅 `industryId`）也能用。
+- SDK 开启 `includePartialMessages: true`，后端监听 `stream_event` 的 `text_delta` 逐段推送；完整 `assistant` 消息不再重复推送，仅在无增量时用 `result` 兜底。
+- EventSource 不能自定义 header，故 `authenticated()` 支持 `?token=` 作为 SSE 专用回退（普通接口仍走 Authorization header）。
+- 前端 `src/agent.js` 新增 `askAgentJob()`：POST 建任务 → EventSource 收事件 → `onEvent`/`onStatus` 回调；SSE 中断自动回退轮询（按 seq 去重）。`askAgent()` 在配置 `VITE_AGENT_API_URL`/`VITE_AGENT_API_BASE` 时优先走任务协议，否则本地回退。
+- 前端 `AgentPanel` 流式渲染：先插入空消息占位，`assistant.delta` 逐段累加并 `mdToHtml` 更新，配 streaming 光标；SSE  unavailable 时回退本地整段。
+- 配置：默认走本站 `/api`（vite proxy 到 node 服务），可用 `VITE_AGENT_API_BASE` 覆盖。
+
+实测：SSE 响应 `200 text/event-stream`；单个任务收到 79 个事件，其中 77 条 `assistant.delta` 逐段到达（每段 10–17 字，间隔 20–30ms），终态 `job.result(subtype=success)` + `job.completed`。前端 `npm run build` 通过。
+
+### 8.3 第 3 步：工具分级开放与人工审批（2026-12-14 已完成）
+
+`server/agent.mjs` 实现工具分级（对应 3.3 节）：
+
+- 工具集：`SAFE_TOOLS={Read,Glob,Grep}`、`WEB_TOOLS={WebSearch,WebFetch}`、`DOC_TOOLS={Write,Edit,NotebookEdit}`、`APPROVAL_TOOLS={Bash,PowerShell}`。
+- **不自动放行任何工具**（`allowedTools: []`）：全部由 `canUseTool` 统一裁决，避免白名单遗漏造成安全边界不一致。
+- 参数级审核：Read/Glob/Grep 的绝对路径须落在任务目录内；WebFetch 校验域名白名单（`AGENT_WEB_ALLOWED_DOMAINS`，空=不限）与请求数上限（`AGENT_MAX_WEB_REQUESTS=8`，URL/query 长度 ≤2000）；Write/Edit 的 `file_path` 必须落在任务目录内（防路径穿越）；Bash 等一律走人工审批。
+- **人工审批 HITL**：高风险工具推 `approval.required` 事件（含 approvalId/reason/input），`canUseTool` 等待 `POST /api/agent/jobs/:id/approvals {approvalId, decision}` 或超时（`AGENT_APPROVAL_TIMEOUT_MS=120000`），超时/拒绝默认 deny。推 `approval.decided` / `approval.timeout`。
+- 产物与下载：`PostToolUse` hook 检测 Write/Edit 成功推 `artifact.created`；`GET /api/agent/jobs/:id/artifacts/:name`（带 token）下载，文件名做路径穿越校验。
+- 审计与事件：`PreToolUse`/`PostToolUse` hook 推 `tool.started` / `tool.completed`（工具名/参数摘要/耗时/结果摘要）；job 内 `audit[]` 记录 `tool.permission_check`、`approval.decision`、`result`。
+- 每任务独立 `cwd`（`.data/agent-jobs/<jobId>`），`settingSources: []` 不加载用户本机 MCP/Skills/配置；`maxTurns=6`、`maxBudgetUsd=0.5`。
+
+前端：`agent.js` 新增 `submitApproval()`、`artifactUrl()`，SSE 具名事件补齐新类型；`AgentPanel` 渲染工具活动条、审批确认卡片（允许/拒绝）、产物下载链接，配 CSS。
+
+实测（让 Agent 写 `note.md`）：SSE 事件序列 `job.started → tool.started(Read) → tool.completed → tool.started(Write) → approval.required → approval.decided(allow) → tool.completed → artifact.created → job.result(success) → job.completed`；产物下载 200，内容正确；审计链完整。另一次测试确认模型用绝对路径 `/data/.../note.md` 时被 `isPathInsideTask` 拒绝，证明隔离生效。
+
+### 8.4 第 4 步：对象存储、队列恢复、可靠性（2026-12-14 已完成）
+
+- **存储抽象层** `server/artifact-store.mjs`：`ArtifactStore` 接口（put/get/exists/list/delete），`LocalArtifactStore` 默认写 `.data/agent-jobs/<id>/`；`S3ArtifactStore` 骨架预留（env `AGENT_ARTIFACT_STORE=s3`、`AGENT_S3_*`，动态 import `@aws-sdk/client-s3`，未安装给明确提示）。health 返回 `artifactStore`。
+- **持久化队列**：`queue.json` 保存 `pending`/`active` FIFO；`AGENT_MAX_CONCURRENT=2` 全局并发，任务状态 `queued→running→completed/failed/cancelled/interrupted` 每次变更即落盘。启动 `recoverOnBoot()` 把遗留 `running/queued` 标为 `interrupted` 并追加 `job.interrupted`（不自动重跑，避免半状态副作用）；`POST /api/agent/jobs/:id/resume` 显式恢复（仅 owner，且仅 interrupted/failed 可恢复）。
+- **配额/限流**：`quotas.json` 按用户记每日计数（跨日重置）；`AGENT_USER_CONCURRENCY=1`、`AGENT_DAILY_QUOTA=20`，超限返回 429。取消时立即从活跃集合移除、释放并发名额。
+- **超时/取消/重试/幂等**：`AGENT_JOB_TIMEOUT_MS=180000` 到时用 `AbortController` + `query.interrupt()` 中断并推 `job.timeout`；`POST /api/agent/jobs/:id/cancel` 推 `job.cancelled`；可恢复错误按 `AGENT_MAX_RETRIES=1` 自动重试并推 `job.retry`（重试清空增量避免前端重复累加）；`AGENT_IDEMPOTENT_WINDOW_MS=60000` 内相同 `(user, faqId, question)` 或自定义 `idempotencyKey` 返回既有任务。
+- **前端**：SSE 补齐新事件类型；AgentPanel 显示任务状态徽标（排队/执行中/重试/取消/超时）与运行中「取消」按钮；`agent.js` 新增 `cancelJob()`。
+- **认证**：保留兼容——`CODEBUDDY_API_KEY` 存在则 api-key 模式，否则沿用本机 CLI 登录态（`auth: cli-login`，仅适合本地开发；生产切换见方案 4.1）。
+
+实测：health 显示 queue/quotas/reliability/store 配置；启动恢复把伪造的 running 任务标为 `interrupted`；相同请求两次返回同一 jobId 且第二次 `idempotent:true`；第 2 个并发请求 429；取消后状态 `cancelled` 且再建任务恢复 202；产物下载 200 内容正确；非 owner resume 403。前端 `npm run build` 通过。
+
+### 8.5 方案 A 部署配置（2026-12-14 已就绪）
+
+前端 Vercel + 独立 Node Agent 服务的配置已生成，真正上线由用户在 Vercel 与服务器上完成（本仓库不直接推送生产环境）：
+
+- 后端：`Dockerfile`（Node 22、CodeBuddy CLI `2.191.1`、`@tencent-ai/agent-sdk@0.3.313`、最小 Python 工具链、非 root、固定 `CODEBUDDY_CODE_PATH=/usr/local/bin/codebuddy`、`/api/healthz` 健康检查）+ `docker-compose.yml`（`.env` 注入、`.data` 卷持久化、内存限制）。
+- 前端：`vercel.json`（Vite 构建、SPA rewrite、安全响应头）；`.github/workflows/fieldkit-vercel.yml` 推送 `main` 时用 Vercel CLI 构建部署（Secrets：`VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`/`FIELDKIT_AGENT_API_BASE`）。
+- 配置模板：`.env.example`（仅键名，含认证、CORS、队列/配额/超时/工具策略、S3 存储）。
+- README 新增「部署（方案 A）」章节与验证清单；第 55 行"尚未实施"已更新。
+- `server/index.mjs` 新增公开 `GET /api/healthz`（无认证，供容器健康检查）。
+
+校验：`docker compose config --quiet`、vercel.json JSON、workflow YAML、带 `VITE_AGENT_API_BASE` 的前端 `npm run build` 均通过；Docker 镜像实际构建通过，并在容器内验证 `/api/healthz` 200、`auth=api-key`、`cli=/usr/local/bin/codebuddy`。
+
+容器内实测踩坑与修复（重要）：
+
+- SDK 以 `<CLI bin 父目录>/dist/codebuddy-headless.js` 定位无头入口；全局 npm 安装的 CLI 把 dist 放在包目录里，导致容器报 `Cannot find module '/usr/local/dist/codebuddy-headless.js'` / `CLI process stdout closed unexpectedly`。Dockerfile 已补 `ln -s $(npm root -g)/@tencent-ai/codebuddy-code/dist /usr/local/dist`。在旧镜像容器里手动加该软链后，容器内 SDK probe 返回 `subtype=success`、结果「收到」，证明修复有效。
+- API Key 账户的默认模型可能不可用（CLI 报 `model ... service info not found`）。必须显式设置 `CODEBUDDY_MODEL`/`AGENT_MODEL` 为该账户支持的模型 ID（如 `deepseek-v4.1-flash`）；`agent.mjs` 已支持这两个环境变量（AGENT_MODEL 优先）。
+
+### 8.6 下一步（生产化与增强）
+
+待做（需用户操作环境）：TLS/企业 SSO、公网认证与 Vercel→中国版 CodeBuddy 网络/延迟/合规实测、模型/沙箱/存储计费与配额对账、日志审计集中化、S3 产物正式接入与生命周期、灰度与回滚。第 6 节分析工具（固定 Python/SQL，隔离环境）与多轮会话仍可作为后续增强。
