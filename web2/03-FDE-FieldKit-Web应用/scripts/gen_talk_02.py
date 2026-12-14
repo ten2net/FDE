@@ -561,7 +561,7 @@ def HANDLERS():
     # 模型大小/显存
     add('model_size', lambda r, a, f: dict(
         verdict='用公式推导权重显存/KV Cache/吞吐，硬件价格与吞吐标 [需确认]；禁止跨机 TP，单卡放不下先量化。保证%s的离线架构算力算得清。' % a,
-        cost='若模型选大到单卡放不下又跨机 TP，在气隙环境里网络和存储都不允许，算力规划直接失效，%s的运维接不住。',
+        cost='若模型选大到单卡放不下又跨机 TP，在气隙环境里网络和存储都不允许，算力规划直接失效，连运维都接不住。',
         speech='%s，模型选多大我用公式算，不拍脑袋：权重显存、KV Cache、吞吐都按参数推一遍。硬件价格和实际吞吐我标 [需确认]，需要现场压测复核。有一条硬规矩——禁止跨机 TP，单卡放不下就先做量化，不硬上。这样给您%s的算力规划是可落地的气隙方案，不是纸面配置。' % (a, f),
         redline='禁止跨机 TP；单卡放不下须先量化，不得超规格部署。',
         hitl='显存/吞吐推导由信息化处复核；压测结果现场实测校准。',
@@ -746,7 +746,7 @@ def build():
         # 其中占位的 %s 统一在此替换为岗位关注点，避免残留给客户看到。
         for field in ('verdict', 'cost', 'speech', 'redline', 'hitl',
                       'nextstep', 'owner', 'evidence'):
-            c[field] = c[field].replace('%s', f)
+            c[field] = c[field].replace('%s', a)
         # 注入岗位专属关切尾句，使同一题型在不同岗位有实质差异
         vc, sc = ROLE_CLOSERS[key]
         c['verdict'] = c['verdict'] + ' ' + vc
