@@ -1,5 +1,5 @@
 ---
-name: fde
+name: fde-workflow
 description: Use when 处理 AI 落地、客户驻场、私有化部署、FieldKit/ADP、赋身接口、演练认证、知识入库，或需要需求拆解、模型选型、POC、合规与成本判断。
 ---
 

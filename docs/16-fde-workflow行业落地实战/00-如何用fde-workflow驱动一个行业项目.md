@@ -1,6 +1,6 @@
-# 00 如何用 fdeworker 驱动一个行业项目
+# 00 如何用 fde-workflow 驱动一个行业项目
 
-> 本文是整条轨道的「操作手册」：把 fdeworker 的 skill 能力翻译成**人该怎么向 agent 提问、下任务、提要求**。
+> 本文是整条轨道的「操作手册」：把 fde-workflow 的 skill 能力翻译成**人该怎么向 agent 提问、下任务、提要求**。
 > 10 个行业案例都用同一套骨架；读懂本文后，看任何一个案例都能直接跳到它的九步提示词。
 
 ---
@@ -10,7 +10,7 @@
 本轨道所有提示词遵循同一结构，方便 agent 稳定产出：
 
 ```text
-用 fde skill：<环节名>。<行业/场景一句话背景>。
+用 fde-workflow skill：<环节名>。<行业/场景一句话背景>。
 
 【问什么】
 - <问题 1：要求 agent 先推理/澄清什么>
@@ -18,7 +18,7 @@
 ...
 
 【下什么任务】
-- 产出 <交付物名>，严格套用 fdeworker/assets/templates.md 第 N 节骨架；
+- 产出 <交付物名>，严格套用 fde-workflow/assets/templates.md 第 N 节骨架；
 - 参考手册：<references/xx-xxx.md>（只读这一份，不要一次性全读）。
 
 【提什么要求】
@@ -105,7 +105,7 @@
 ## 4. 全行业通用的交付物与红线清单
 
 ### 交付物（9 步对应 9 类）
-客户画像卡 / 需求文档 / 技术方案 / 选型结论 / 部署与命令记录 / POC 与验收报告 / 灰度报告与运行基线 / ROI 报告 / 扩量与采纳计划。骨架统一来自 `fdeworker/assets/templates.md`，不自创结构。
+客户画像卡 / 需求文档 / 技术方案 / 选型结论 / 部署与命令记录 / POC 与验收报告 / 灰度报告与运行基线 / ROI 报告 / 扩量与采纳计划。骨架统一来自 `fde-workflow/assets/templates.md`，不自创结构。
 
 ### 每次交付前逐条勾（skill 第五节红线清单）
 - [ ] 是否含 PII？含则已脱敏且客户已授权，未入模型与日志明文。
@@ -129,9 +129,9 @@
 
 | 来源 | 链接 | 本篇用法 |
 |---|---|---|
-| fdeworker 入口 | `fdeworker/SKILL.md` | 九步工作流、路由表、速查阈值、红线、完成定义 |
-| fdeworker 模板 | `fdeworker/assets/templates.md` | 交付物骨架、默认值、填好的样例 |
-| fdeworker 客户现场手册 | `fdeworker/references/01-client-engagement.md` | 九步交接关系、POC 模板、ROI 公式 |
-| fdeworker 采纳运营手册 | `fdeworker/references/13-adoption-and-team.md` | 推广扩量、采纳机制 |
+| fde-workflow 入口 | `fde-workflow/SKILL.md` | 九步工作流、路由表、速查阈值、红线、完成定义 |
+| fde-workflow 模板 | `fde-workflow/assets/templates.md` | 交付物骨架、默认值、填好的样例 |
+| fde-workflow 客户现场手册 | `fde-workflow/references/01-client-engagement.md` | 九步交接关系、POC 模板、ROI 公式 |
+| fde-workflow 采纳运营手册 | `fde-workflow/references/13-adoption-and-team.md` | 推广扩量、采纳机制 |
 | 本轨道总索引 | [README.md](./README.md) | 九步与案例列表 |
 | 本文 | — | 原创综述（把 skill 能力翻译为提问语法） |

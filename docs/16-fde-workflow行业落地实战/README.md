@@ -1,7 +1,7 @@
-# 16 fdeworker 行业落地实战
+# 16 fde-workflow 行业落地实战
 
 > 一条**给 FDE 工程师「带 AI Agent 进客户现场」用**的学习轨道。
-> 配套工具是仓库内的 [`fdeworker/`](../../fdeworker/README.md)——一个给 AI Agent 用的 FDE 工作手册 skill（六条铁律 + 九步工作流 + 13 份现场手册 + 交付物模板）。
+> 配套工具是仓库内的 [`fde-workflow/`](../../fde-workflow/README.md)——一个给 AI Agent 用的 FDE 工作手册 skill（六条铁律 + 九步工作流 + 13 份现场手册 + 交付物模板）。
 > 本轨道回答一个具体问题：**面对不同行业客户，FDE 该按什么环节、向 agent 问什么、下什么任务、提什么要求，才能把 AI 真正落进业务流程并算得出账。**
 
 ---
@@ -10,9 +10,9 @@
 
 | 你已有 | 本轨道补什么 |
 |---|---|
-| `docs/06-行业案例`：合成教学案例，按 Discover → Design → Deploy → Review 讲「故事」 | 按 **fdeworker 的九步工作流**拆成可复制的**提问脚本**，每一步都能直接粘给 agent 当指令 |
+| `docs/06-行业案例`：合成教学案例，按 Discover → Design → Deploy → Review 讲「故事」 | 按 **fde-workflow 的九步工作流**拆成可复制的**提问脚本**，每一步都能直接粘给 agent 当指令 |
 | `docs/02-交付方法论`、`docs/03-AI落地`：方法论与技术点 | 把方法论**翻译成对 agent 的调度指令**：何时读哪份 `references/`，交付物卡在哪一步 |
-| `fdeworker/SKILL.md`：给 agent 看的入口 | 给**人**看的实战手册：怎么驱动这套 skill 做完一个行业项目 |
+| `fde-workflow/SKILL.md`：给 agent 看的入口 | 给**人**看的实战手册：怎么驱动这套 skill 做完一个行业项目 |
 
 一句话：**06 是「看别人怎么做」，16 是「你自己带着 agent 怎么做」。**
 
@@ -20,25 +20,25 @@
 
 ## 2. 先加载 skill，再开始
 
-fdeworker 是一个标准 Skill（入口 `fdeworker/SKILL.md`）。安装方式见 [`fdeworker/README.md`](../../fdeworker/README.md)：把目录放到工具的 skills 目录（如 `~/.claude/skills/fde/`、`~/.workbuddy/skills/fde/`），**新开一个会话**后生效。
+fde-workflow 是一个标准 Skill（入口 `fde-workflow/SKILL.md`）。安装方式见 [`fde-workflow/README.md`](../../fde-workflow/README.md)：把目录放到工具的 skills 目录（如 `~/.claude/skills/fde-workflow/`、`~/.workbuddy/skills/fde-workflow/`），**新开一个会话**后生效。
 
 触发方式：正常提问即可；若未自动加载，在提问开头写明：
 
-> 用 fde skill：……
+> 用 fde-workflow skill：……
 
-本轨道所有案例都默认「已加载 fde skill」。每个案例的提示词用代码块给出，可直接复制修改。
+本轨道所有案例都默认「已加载 fde-workflow skill」。每个案例的提示词用代码块给出，可直接复制修改。
 
 ---
 
 ## 3. 核心约定：九步工作流 = 九个提问环节
 
-fdeworker 规定每步有明确交付物和完成标准，**未达标不进下一步**。本轨道把每步拆成三件事：
+fde-workflow 规定每步有明确交付物和完成标准，**未达标不进下一步**。本轨道把每步拆成三件事：
 
 - **问什么（Question）**：FDE 向 agent 提出的问题，用来驱动该步的推理；
 - **下什么任务（Task）**：让 agent 产出的具体交付物；
 - **提什么要求（Requirement）**：验收该步的门槛——必须带数字、必须标 `[需确认]`、必须可复现测量。
 
-| 步 | 环节 | 交付物 | fdeworker 对应参考手册 |
+| 步 | 环节 | 交付物 | fde-workflow 对应参考手册 |
 |---|---|---|---|
 | 1 | 客户画像 | 客户画像卡（含决策链） | `references/01-client-engagement.md` |
 | 2 | 需求拆解 | 结构化需求文档（7 节，合同性） | `references/01-client-engagement.md` |
@@ -50,7 +50,7 @@ fdeworker 规定每步有明确交付物和完成标准，**未达标不进下�
 | 8 | ROI 度量 | ROI 报告（三维度 + 公式） | `01` + `11-business-workflows.md` |
 | 9 | 推广扩量 | 扩量计划 + 采纳运营机制 | `13-adoption-and-team.md` + `01` |
 
-> 选型路由的细分（RAG/Agent、模型显存、推理性能、分布式成本、合规、本体建模等）见 [`fdeworker/SKILL.md`](../../fdeworker/SKILL.md) 第 4 步路由表。
+> 选型路由的细分（RAG/Agent、模型显存、推理性能、分布式成本、合规、本体建模等）见 [`fde-workflow/SKILL.md`](../../fde-workflow/SKILL.md) 第 4 步路由表。
 
 ---
 
@@ -78,7 +78,7 @@ fdeworker 规定每步有明确交付物和完成标准，**未达标不进下�
 1. **先看「场景速览」**：确认行业、角色、价值场景与硬约束是否与你面对的客户相似。
 2. **按步复制提示词**：每步的「向 agent 提问」代码块可以直接粘贴；方括号内容按客户实际替换。
 3. **用「完成标准」卡进度**：每步末尾的清单是「没达标不进下一步」的闸门，逐条勾。
-4. **对照「交付物骨架」**：agent 的输出须落到 fdeworker `assets/templates.md` 的模板骨架，不自创结构。
+4. **对照「交付物骨架」**：agent 的输出须落到 fde-workflow `assets/templates.md` 的模板骨架，不自创结构。
 5. **跑完十步再复盘**：案例末尾给出「这一步最容易失败的点」和「跨行业可复用模式」。
 
 > 重要：案例里所有数字（耗时、准确率、采用率、ROI 等）都是**教学用的合成示例**，用来演示「结论带数字」的写法，不是承诺值。真实数值必须由客户现场基线 + 压测 + 评测得出，并标 `[需确认]`。
@@ -87,7 +87,7 @@ fdeworker 规定每步有明确交付物和完成标准，**未达标不进下�
 
 ## 6. 六条铁律在每个行业的通用落法
 
-无论哪个行业，向 agent 提问时都要反复强调这六条（来自 `fdeworker/SKILL.md`）：
+无论哪个行业，向 agent 提问时都要反复强调这六条（来自 `fde-workflow/SKILL.md`）：
 
 1. **先对齐再动手**：需求没量化、成功标准不可测，不许进方案设计；
 2. **一切结论带数字**：禁止「效果不错」，写「人工审核占比 100%→≤30%，TTFT P99 800ms→180ms」；
@@ -102,10 +102,10 @@ fdeworker 规定每步有明确交付物和完成标准，**未达标不进下�
 
 | 来源 | 链接 | 本篇用法 |
 |---|---|---|
-| fdeworker skill 入口 | `fdeworker/SKILL.md` | 六条铁律、九步工作流、路由与红线 |
-| fdeworker README | `fdeworker/README.md` | 安装、触发、目录结构、未覆盖范围 |
-| fdeworker 交付物模板 | `fdeworker/assets/templates.md` | 8 个模板骨架与填好的样例 |
-| fdeworker 客户现场手册 | `fdeworker/references/01-client-engagement.md` | 九步工作流与交接关系 |
+| fde-workflow skill 入口 | `fde-workflow/SKILL.md` | 六条铁律、九步工作流、路由与红线 |
+| fde-workflow README | `fde-workflow/README.md` | 安装、触发、目录结构、未覆盖范围 |
+| fde-workflow 交付物模板 | `fde-workflow/assets/templates.md` | 8 个模板骨架与填好的样例 |
+| fde-workflow 客户现场手册 | `fde-workflow/references/01-client-engagement.md` | 九步工作流与交接关系 |
 | 本库交付方法论 | `docs/02-交付方法论/Discover-Design-Deploy-Review.md` | 方法论交叉引用 |
 | 本库行业案例 | `docs/06-行业案例/README.md` | 合成教学案例交叉引用 |
-| 本文 | — | 原创综述（基于 fdeworker skill 与既有案例结构） |
+| 本文 | — | 原创综述（基于 fde-workflow skill 与既有案例结构） |

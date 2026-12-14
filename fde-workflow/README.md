@@ -31,17 +31,17 @@
 
 ## 怎么装
 
-把整个 `fde/` 目录放到对应工具的 skills 目录下（目录名保持 `fde`）：
+把整个 `fde-workflow/` 目录放到对应工具的 skills 目录下（目录名保持 `fde-workflow`）：
 
 | 工具 | 安装位置 |
 |---|---|
-| **WorkBuddy** | `~/.workbuddy/skills/fde/` |
-| **Claude Code** | `~/.claude/skills/fde/`（项目级则放 `<项目>/.claude/skills/fde/`） |
-| **Codex** | `~/.codex/skills/fde/` |
+| **WorkBuddy** | `~/.workbuddy/skills/fde-workflow/` |
+| **Claude Code** | `~/.claude/skills/fde-workflow/`（项目级则放 `<项目>/.claude/skills/fde-workflow/`） |
+| **Codex** | `~/.codex/skills/fde-workflow/` |
 
 ```bash
 git clone https://github.com/GodMaking/fde.git
-cp -R fde ~/.workbuddy/skills/
+cp -R fde-workflow ~/.workbuddy/skills/
 ```
 
 装完**新开一个会话**才对生效（技能的清单在会话开始时加载一次）。
@@ -59,7 +59,7 @@ cp -R fde ~/.workbuddy/skills/
 
 **如果没有自动加载**，在提问开头直接写一句：
 
-> 用 fde skill：客户想用 AI 做设备故障预测，我该怎么拆需求？
+> 用 fde-workflow skill：客户想用 AI 做设备故障预测，我该怎么拆需求？
 
 ---
 
