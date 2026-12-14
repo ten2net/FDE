@@ -151,6 +151,35 @@ main{min-height:calc(100vh - 64px)}
 .stage-chip:hover{border-color:var(--c)}
 .stage-chip.on{background:var(--brand-soft);border-color:var(--c);color:var(--ink)}
 
+/* ===== 组织结构图导航 ===== */
+.org-chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.org-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.org-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink)}
+.org-title svg{color:var(--accent)}
+.org-hint{font-size:11.5px;color:var(--dim)}
+.org-body{display:flex;flex-direction:column;align-items:center;gap:0}
+.org-root{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;border-radius:9px;box-shadow:0 3px 12px var(--brand-soft)}
+.org-root-ico{display:inline-flex;opacity:.9}
+.org-depts{position:relative;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:18px;padding-top:18px}
+.org-depts::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:var(--line)}
+.org-dept{position:relative;min-width:132px;flex:1 1 132px;max-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px}
+.org-dept::before{content:"";position:absolute;top:-18px;left:50%;width:1px;height:18px;background:var(--line)}
+.org-dept.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.org-dept-head{width:100%;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);cursor:pointer;padding:2px 2px 8px;text-align:left;border-bottom:1px dashed var(--line)}
+.org-dept-head b{font-size:12.5px;font-weight:700;flex:1}
+.org-dept-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.org-dept-count{font-size:10.5px;color:var(--dim);white-space:nowrap}
+.org-dept-head:hover b{color:var(--accent)}
+.org-roles{display:flex;flex-direction:column;gap:4px;padding-top:8px;transition:opacity .15s}
+.org-roles.dim{opacity:.45}
+.org-role{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid transparent;border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--muted);transition:.12s;text-align:left}
+.org-role:hover{border-color:var(--accent);color:var(--ink);background:var(--brand-soft)}
+.org-role.on{border-color:var(--accent);background:var(--brand-soft);color:var(--ink);font-weight:600}
+.org-role-name{font-size:11.5px;line-height:1.3}
+.org-role-faqs{font-size:10px;color:var(--dim);background:var(--surface2);border-radius:999px;padding:1px 6px;flex-shrink:0}
+.org-role.on .org-role-faqs{color:var(--accent)}
+.role-card.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--brand-soft)}
+
 /* ===== 岗位卡片 ===== */
 .role-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .role-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;cursor:pointer;transition:.15s}
@@ -430,6 +459,10 @@ main{min-height:calc(100vh - 64px)}
   .wb-hero{padding:18px 16px}
   .wb-hero h1{font-size:23px}
   .wb-practice{margin-left:0}
+  .org-chart{padding:12px}
+  .org-hint{display:block;width:100%}
+  .org-depts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+  .org-dept{flex:0 0 148px;max-width:148px}
   .filterbar{padding:10px;gap:8px}
   .filterbar select,.filterbar input{flex:1 1 45%;min-width:0;font-size:13px}
   .counter{margin-left:0;width:100%}

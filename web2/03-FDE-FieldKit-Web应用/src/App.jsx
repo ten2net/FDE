@@ -6,7 +6,7 @@ import {
   MessageSquareText, ArrowLeft, ExternalLink, Copy, Check, Trophy, Flame,
   BrainCircuit, ListTree, Lightbulb, PanelRightClose, PanelRightOpen, Home, Star,
   TrendingUp, BatteryCharging, Dna, Cog, ShoppingCart, Zap, HeartPulse,
-  Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users,
+  Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users, Network,
 } from 'lucide-react';
 import data from './data/industries.json';
 import { askAgent, STAGE_LABEL } from './agent.js';
@@ -238,14 +238,72 @@ function HomeView({ onPick, stats }) {
   );
 }
 
+// ---------- 组织结构图导航（一级=部门，二级=岗位，点击岗位定位问题） ----------
+function OrgChart({ ind, dept, focusRole, onDept, onRole }) {
+  const accent = IND_COLOR[ind.id];
+  return (
+    <section className="org-chart" style={{'--accent':accent}}>
+      <div className="org-head">
+        <div className="org-title"><Network size={16}/> 组织结构与干系人</div>
+        <span className="org-hint">点击部门筛选 · 点击岗位定位该企业的问题</span>
+      </div>
+      <div className="org-body">
+        <div className="org-root" title={ind.name}>
+          <span className="org-root-ico"><IndIcon id={ind.id} size={18}/></span>
+          <span>{ind.name}</span>
+        </div>
+        <div className="org-depts">
+          {ind.depts.map(d=>{
+            const deptOn = dept==='all' || dept===d.name;
+            return (
+              <div className={'org-dept '+(dept===d.name?'sel':'')} key={d.name}>
+                <button className="org-dept-head" onClick={()=>onDept(dept===d.name?'all':d.name)}
+                        title={'筛选 '+d.name}>
+                  <span className="org-dept-dot"/>
+                  <b>{d.name}</b>
+                  <span className="org-dept-count">{d.roles.length} 岗</span>
+                </button>
+                <div className={'org-roles '+(deptOn?'':'dim')}>
+                  {d.roles.map(r=>(
+                    <button key={r.name}
+                            className={'org-role '+(focusRole===r.name?'on':'')}
+                            title={'关注：'+r.focus}
+                            onClick={()=>onRole(r.name, d.name)}>
+                      <span className="org-role-name">{r.name}</span>
+                      <span className="org-role-faqs">{r.faqs.length}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ---------- 行业工作台 ----------
 function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited, onPractice, onProject }) {
   const [dept, setDept] = useState('all');
   const [stage, setStage] = useState('all');
   const [q, setQ] = useState('');
   const [openRoles, setOpenRoles] = useState({});
+  const [focusRole, setFocusRole] = useState('');
 
   useEffect(()=>{ markVisited(ind.id); },[ind.id]);
+  useEffect(()=>{ setDept('all'); setStage('all'); setQ(''); setFocusRole(''); setOpenRoles({}); },[ind.id]);
+
+  // 点击组织结构图二级节点：清除冲突筛选以确保该岗位可见，展开并滚动定位到其问题列表
+  const focusOnRole = (roleName, deptName)=>{
+    setDept(deptName); setStage('all'); setQ('');
+    setOpenRoles(o=>({...o,[roleName]:true}));
+    setFocusRole(roleName);
+    setTimeout(()=>{
+      const el = document.getElementById('role-'+roleName);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    }, 80);
+  };
 
   const roles = useMemo(()=>{
     const list = [];
@@ -292,6 +350,8 @@ function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited
 
       <div className="wb-layout">
         <div className="wb-main">
+          <OrgChart ind={ind} dept={dept} focusRole={focusRole}
+                    onDept={d=>setDept(d)} onRole={focusOnRole}/>
           <div className="filterbar">
             <select value={dept} onChange={e=>setDept(e.target.value)}>
               <option value="all">全部部门（{ind.depts.length}）</option>
@@ -318,7 +378,7 @@ function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited
             {filtered.map(r=>{
               const isOpen = openRoles[r.name]!==false;
               return (
-                <div className="role-card" key={r.name+ r.dept}>
+                <div className={'role-card '+(focusRole===r.name?'focus':'')} id={'role-'+r.name} key={r.name+ r.dept}>
                   <div className="role-head" onClick={()=>setOpenRoles(o=>({...o,[r.name]:!isOpen}))}>
                     <div className="role-title">
                       <span className="role-dept">{r.dept}</span>
