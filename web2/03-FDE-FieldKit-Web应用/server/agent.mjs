@@ -44,6 +44,30 @@ const IDEMPOTENT_WINDOW_MS = Number(process.env.AGENT_IDEMPOTENT_WINDOW_MS || 60
 const queuePath = path.join(jobsDir, 'queue.json');
 const quotasPath = path.join(jobsDir, 'quotas.json');
 
+// —— 项目副产品 skill（后端容器内加载）——
+// 容器内 CLI/SDK 不保证按 settingSources 发现 skill；这里把两份 skill 规范注入 systemPrompt，
+// 作为功能主路径，确保「生成行业案例包」与「FDE 九步方法论」能力 100% 可用。
+// skill 副本由 Dockerfile COPY 到 /app/.codebuddy/skills/，与仓库根 skills/ 同源。
+const SKILLS_ROOT = process.env.PACK_SKILL_DIR
+  ? path.dirname(process.env.PACK_SKILL_DIR)
+  : path.join(root, '.codebuddy', 'skills');
+// 各 skill 注入哪些文件：SKILL.md 全文；industry-pack 另注入案例生成所需的参考手册。
+// fde-workflow 的 15 份专题手册体积大（合计约 295KB），不入 systemPrompt；其 SKILL.md 已含
+// 九步工作流、路由表与速查阈值，足以支撑应答；完整手册仍随镜像放在容器内供工具/发现机制使用。
+const SKILL_PROMPT_FILES = {
+  'fde-industry-pack': ['SKILL.md', 'references/field-to-schema.md', 'references/pack-template.md', 'references/faq-authoring.md', 'references/ontology-rules.md'],
+  'fde-workflow': ['SKILL.md'],
+};
+const SKILL_PROMPTS = Object.entries(SKILL_PROMPT_FILES).map(([name, files]) => {
+  const dir = path.join(SKILLS_ROOT, name);
+  const text = files.map(file => {
+    try { return fs.readFileSync(path.join(dir, file), 'utf8'); }
+    catch { return ''; }
+  }).filter(Boolean).join('\n\n');
+  if (!text) console.warn('[' + name + '] 未找到容器内 skill 文件（目录=' + dir + '），规范未注入。');
+  return { name, text };
+}).filter(s => s.text);
+
 const SAFE_TOOLS = new Set(['Read', 'Glob', 'Grep']);                 // 只读本地，自动放行
 const WEB_TOOLS = new Set(['WebSearch', 'WebFetch']);                 // 联网，参数校验后放行
 const DOC_TOOLS = new Set(['Write', 'Edit', 'NotebookEdit']);         // 文档生成，限目录 + 审批
@@ -81,6 +105,8 @@ function buildSystemPrompt({ faq, industry, project }) {
     '- 生成文档只能写入当前工作目录，且必须使用相对路径（如 note.md）；绝对路径或任务目录外的路径会被拒绝。文件产物会被系统登记为可下载产物。',
     '- 禁止运行任意 shell 命令；如需运行分析，须明确说明并等待人工批准。',
     '- 当前工作目录是隔离的任务目录，不要访问或引用其他目录（如项目源码目录）的文件。',
+    ...SKILL_PROMPTS.flatMap(s => ['', `【${s.name} skill 规范（按需适用）】`, s.text]),
+    ...(SKILL_PROMPTS.length ? ['（以上 skill 规范仅在相关任务时适用：fde-industry-pack 用于生成行业案例包/.fieldkit.json，fde-workflow 用于 FDE 九步交付方法论；普通 FAQ 应答忽略。）'] : []),
   ].join('\n');
 }
 
@@ -454,7 +480,7 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
       includePartialMessages: true,
       systemPrompt,
       cwd: workDir,                                 // 每任务独立目录
-      settingSources: [],                           // 不加载用户本机 MCP/Skills/配置
+      settingSources: ['project'],                  // 仅加载项目级 skill（容器内 /app/.codebuddy/skills/）；主功能仍由 systemPrompt 注入兜底
       ...((process.env.AGENT_MODEL || process.env.CODEBUDDY_MODEL) ? { model: process.env.AGENT_MODEL || process.env.CODEBUDDY_MODEL } : {}),
       ...(CLI_PATH ? { pathToCodebuddyCode: CLI_PATH } : {}),
       ...(Object.keys(env).length ? { env } : {}),
@@ -473,6 +499,7 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
         cli: CLI_PATH || 'auto(resolve from PATH)', auth: API_KEY_SET ? 'api-key' : 'cli-login',
         environment: ENVIRONMENT, maxTurns: MAX_TURNS, maxBudgetUsd: MAX_BUDGET_USD,
         artifactStore: STORE_KIND,
+        skills: SKILL_PROMPTS.map(s => s.name),
         tools: { safe: [...SAFE_TOOLS], web: [...WEB_TOOLS], doc: [...DOC_TOOLS], approval: [...APPROVAL_TOOLS] },
         webRequestLimit: MAX_WEB_REQUESTS, webAllowedDomains: WEB_ALLOWED_DOMAINS,
         approvalTimeoutMs: APPROVAL_TIMEOUT_MS,

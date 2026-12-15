@@ -29,6 +29,8 @@ services:
     volumes:
       # 任务队列、产物、团队数据持久化（重启不丢）
       - .data:/app/.data
+      # 案例包自动加载目录：宿主机生成 .fieldkit.json 后放入即被后端实时扫描；与上面 .data 卷并存时以本挂载为准
+      - ./data/scenario-packs:/app/.data/scenario-packs
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4175/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s

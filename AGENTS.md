@@ -11,7 +11,7 @@
 1. **Docsify 文档阅读站**：根目录 `index.html` 通过 CDN 加载 Docsify，直接读取 `docs/` 和 `_sidebar.md`，无需构建。
 2. **FDE OPS Dashboard**：`web/` 下的 Vite + React + TypeScript 单页应用，提供首页、文档目录、知识图谱和阅读视图；这是 GitHub Pages 当前自动构建和部署的应用。
 3. **FDE FieldKit 教学应用**：`web2/03-FDE-FieldKit-Web应用/` 下独立的 Vite + React 单页应用，提供行业工作台、离线 Agent 应答、模拟演练和学习进度；不接入当前 CI。
-4. **内容生产工具与技能资料**：`wechat-articles/` 是公众号文章转换流水线，`fde-workflow/` 是可复用的 FDE Skill 及其参考手册，二者都不是 Web 服务。
+4. **内容生产工具与技能资料**：`wechat-articles/` 是公众号文章转换流水线，`skills/fde-workflow/` 是可复用的 FDE Skill 及其参考手册（项目副产品 skill 集中放在 `skills/`），二者都不是 Web 服务。
 
 在线入口见根 `README.md`。内容贡献规范以 `CONTRIBUTING.md` 为准。
 
@@ -27,7 +27,7 @@
 - `web2/01-需求问题清单/`、`web2/02-客户访谈脚本/`：军工船舶科研院所脱敏教学案例的 Markdown 与独立 HTML 交付物。
 - `web2/03-FDE-FieldKit-Web应用/`：覆盖 10 个行业的独立培训应用，详见下文“FieldKit 架构”。
 - `wechat-articles/scripts/`：Python 抓取、提取、DeepSeek 整理、校验和发布脚本。
-- `fde-workflow/SKILL.md`：Skill 入口、增强任务路由和九步工作流；`fde-workflow/references/` 是按需读取的专题手册，`references/15-augmented-fde.md` 对应 FDE2.3 赋身、ADP、认证与知识治理，`fde-workflow/assets/` 含交付模板。
+- `skills/fde-workflow/SKILL.md`：Skill 入口、增强任务路由和九步工作流；`skills/fde-workflow/references/` 是按需读取的专题手册，`references/15-augmented-fde.md` 对应 FDE2.3 赋身、ADP、认证与知识治理，`skills/fde-workflow/assets/` 含交付模板。
 
 ## 环境与关键配置
 

@@ -189,6 +189,17 @@ function localAnswer(faq, industry) {
 // 后端 base：默认走本站 /api（vite 已 proxy 到 node 服务）；可用 VITE_AGENT_API_BASE 覆盖。
 const AGENT_API_BASE = import.meta.env?.VITE_AGENT_API_BASE || '/api';
 
+// 拉取后端自动加载的案例包列表（.data/scenario-packs/*.fieldkit.json）。
+// 无后端/失败时回退空数组，保证纯静态预览仍可用。
+export async function fetchScenarioPacks() {
+  try {
+    const response = await fetch(`${AGENT_API_BASE}/scenario-packs`);
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data?.packs) ? data.packs : [];
+  } catch { return []; }
+}
+
 // usePersist 以 JSON.stringify 存储到 localStorage['fdekit_team_token']
 function getTeamToken() {
   try {

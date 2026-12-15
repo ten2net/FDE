@@ -18,7 +18,7 @@
 ...
 
 【下什么任务】
-- 产出 <交付物名>，严格套用 fde-workflow/assets/templates.md 第 N 节骨架；
+- 产出 <交付物名>，严格套用 skills/fde-workflow/assets/templates.md 第 N 节骨架；
 - 参考手册：<references/xx-xxx.md>（只读这一份，不要一次性全读）。
 
 【提什么要求】
@@ -105,7 +105,7 @@
 ## 4. 全行业通用的交付物与红线清单
 
 ### 交付物（9 步对应 9 类）
-客户画像卡 / 需求文档 / 技术方案 / 选型结论 / 部署与命令记录 / POC 与验收报告 / 灰度报告与运行基线 / ROI 报告 / 扩量与采纳计划。骨架统一来自 `fde-workflow/assets/templates.md`，不自创结构。
+客户画像卡 / 需求文档 / 技术方案 / 选型结论 / 部署与命令记录 / POC 与验收报告 / 灰度报告与运行基线 / ROI 报告 / 扩量与采纳计划。骨架统一来自 `skills/fde-workflow/assets/templates.md`，不自创结构。
 
 ### 每次交付前逐条勾（skill 第五节红线清单）
 - [ ] 是否含 PII？含则已脱敏且客户已授权，未入模型与日志明文。
@@ -129,9 +129,9 @@
 
 | 来源 | 链接 | 本篇用法 |
 |---|---|---|
-| fde-workflow 入口 | `fde-workflow/SKILL.md` | 九步工作流、路由表、速查阈值、红线、完成定义 |
-| fde-workflow 模板 | `fde-workflow/assets/templates.md` | 交付物骨架、默认值、填好的样例 |
-| fde-workflow 客户现场手册 | `fde-workflow/references/01-client-engagement.md` | 九步交接关系、POC 模板、ROI 公式 |
-| fde-workflow 采纳运营手册 | `fde-workflow/references/13-adoption-and-team.md` | 推广扩量、采纳机制 |
+| fde-workflow 入口 | `skills/fde-workflow/SKILL.md` | 九步工作流、路由表、速查阈值、红线、完成定义 |
+| fde-workflow 模板 | `skills/fde-workflow/assets/templates.md` | 交付物骨架、默认值、填好的样例 |
+| fde-workflow 客户现场手册 | `skills/fde-workflow/references/01-client-engagement.md` | 九步交接关系、POC 模板、ROI 公式 |
+| fde-workflow 采纳运营手册 | `skills/fde-workflow/references/13-adoption-and-team.md` | 推广扩量、采纳机制 |
 | 本轨道总索引 | [README.md](./README.md) | 九步与案例列表 |
 | 本文 | — | 原创综述（把 skill 能力翻译为提问语法） |

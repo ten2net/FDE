@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, Download, FilePlus2, MessageSquareText, Play, Plus, Send, Trash2, Upload, Users } from 'lucide-react';
+import { ArrowLeft, Download, FilePlus2, Layers3, MessageSquareText, Play, Plus, Send, Trash2, Upload, Users } from 'lucide-react';
 import { evaluatePractice } from './project.js';
 import { nextFollowUp, SCENARIO_SCHEMA, validateScenarioPack } from './scenario.js';
 
@@ -12,7 +12,7 @@ function downloadPack(pack) {
   URL.revokeObjectURL(url);
 }
 
-export default function ScenarioStudio({ stages, pack, setPack, onBack }) {
+export default function ScenarioStudio({ stages, pack, setPack, onBack, availablePacks = [], onLoadPack }) {
   const [activeFaq, setActiveFaq] = useState(0);
   const [answer, setAnswer] = useState('');
   const [turns, setTurns] = useState([]);
@@ -49,15 +49,24 @@ export default function ScenarioStudio({ stages, pack, setPack, onBack }) {
     setTurns(items => [...items, { role: 'learner', text: answer }, { role: 'stakeholder', text: followUp }]);
     setAnswer('');
   }
+  function applyPack(parsed) {
+    const importErrors = validateScenarioPack(parsed);
+    if (importErrors.length) throw new Error(importErrors.join('；'));
+    setPack(parsed);
+    setActiveFaq(0);
+    setTurns([]);
+    setImportError('');
+  }
+  function loadRemotePack(item) {
+    if (!item.valid || !item.pack) {
+      setImportError(`案例包 ${item.name || item.file} 无效：${(item.errors || []).join('；')}`);
+      return;
+    }
+    try { applyPack(item.pack); } catch (error) { setImportError(error.message || '案例包载入失败'); }
+  }
   async function importPack(file) {
     try {
-      const parsed = JSON.parse(await file.text());
-      const importErrors = validateScenarioPack(parsed);
-      if (importErrors.length) throw new Error(importErrors.join('；'));
-      setPack(parsed);
-      setActiveFaq(0);
-      setTurns([]);
-      setImportError('');
+      applyPack(JSON.parse(await file.text()));
     } catch (error) {
       setImportError(error.message || '案例包读取失败');
     } finally {
@@ -74,6 +83,17 @@ export default function ScenarioStudio({ stages, pack, setPack, onBack }) {
         <input ref={fileRef} hidden type="file" accept="application/json,.json" onChange={event => event.target.files[0] && importPack(event.target.files[0])}/></div>
     </section>
     {importError && <div className="studio-error">{importError}</div>}
+
+    {availablePacks.length > 0 && <section className="studio-section">
+      <h3>可加载案例包 <small>自动发现自后端 scenario-packs 目录，点击一键载入</small></h3>
+      <div className="pack-list">
+        {availablePacks.map(item => (
+          <button key={item.file} className={`pack-chip${item.valid ? '' : ' pack-chip-invalid'}`} disabled={!item.valid} title={item.valid ? (item.title || item.name) : (item.errors || []).join('；')} onClick={() => loadRemotePack(item)}>
+            <Layers3 size={13}/> {item.name || item.file}{!item.valid ? '（无效）' : ''}
+          </button>
+        ))}
+      </div>
+    </section>}
 
     <div className="studio-layout">
       <div className="studio-editor">

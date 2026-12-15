@@ -30,9 +30,14 @@ RUN npm ci --omit=dev --registry=https://registry.npmjs.org/
 
 COPY server/ ./server/
 COPY src/data/ ./src/data/
+# 后端 server/index.mjs 复用前后端同一案例包校验模块（无 JSX，纯 ESM）
+COPY --chown=node:node src/scenario-validation.mjs ./src/
+# 项目副产品 skill：供容器内 CodeBuddy/agent 加载（与仓库根 skills/ 同源，改动后需同步副本）
+COPY --chown=node:node skills/fde-industry-pack/ /app/.codebuddy/skills/fde-industry-pack/
+COPY --chown=node:node skills/fde-workflow/ /app/.codebuddy/skills/fde-workflow/
 
-# .data 存放任务队列、产物与团队数据；用卷持久化，容器中需可写
-RUN mkdir -p /app/.data && chown -R node:node /app
+# .data 存放任务队列、产物与团队数据；scenario-packs 为案例包自动加载目录。用卷持久化，容器中需可写
+RUN mkdir -p /app/.data /app/.data/scenario-packs && chown -R node:node /app
 USER node
 
 EXPOSE 4175

@@ -62,6 +62,43 @@ function json(res, status, body, origin) {
 // Agent 路由单例：industries 只读一次，任务状态在 agent.mjs 内以 Map 维护。
 const agentIndustries = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'industries.json'), 'utf8')).industries || [];
 const agentRoute = createAgentRoutes({ industries: agentIndustries, projects: db.projects, json, allowedOrigins });
+
+// 案例包自动加载：扫描持久化目录中的 *.fieldkit.json，复用前后端同一校验函数。
+// 目录默认 .data/scenario-packs（已被 compose 挂载），可用 SCENARIO_PACKS_DIR 覆盖。
+const PACKS_DIR = process.env.SCENARIO_PACKS_DIR || path.join(root, '.data', 'scenario-packs');
+let validateScenarioPack = () => [];
+try {
+  ({ validateScenarioPack } = await import('../src/scenario-validation.mjs'));
+} catch (error) {
+  console.warn('[scenario-packs] 无法加载校验模块，案例包将不做结构校验：', error.message);
+}
+function loadScenarioPacks() {
+  try {
+    if (!fs.existsSync(PACKS_DIR)) return [];
+    return fs.readdirSync(PACKS_DIR)
+      .filter(file => file.endsWith('.fieldkit.json'))
+      .map(file => {
+        try {
+          const pack = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, file), 'utf8'));
+          const errors = validateScenarioPack(pack);
+          return {
+            file,
+            id: pack?.industry?.id || file.replace(/\.fieldkit\.json$/, ''),
+            name: pack?.industry?.name || '',
+            title: pack?.industry?.title || '',
+            valid: errors.length === 0,
+            errors,
+            pack,
+          };
+        } catch (error) {
+          return { file, id: file, name: '', title: '', valid: false, errors: [error.message], pack: null };
+        }
+      });
+  } catch (error) {
+    console.warn('[scenario-packs] 扫描目录失败：', error.message);
+    return [];
+  }
+}
 async function body(req) {
   let text = '';
   for await (const chunk of req) {
@@ -126,6 +163,11 @@ const server = http.createServer(async (req, res) => {
       };
       await agentRoute(req, res, url, agentUser);
       if (res._agentHandled || res.writableEnded) return; // agent 路由已自行响应（含 SSE 长连接）
+    }
+
+    // 案例包自动加载：公开、无需登录；前端首屏即可拉取并一键载入（每次实时扫描，支持热加载）。
+    if (req.method === 'GET' && url.pathname === '/api/scenario-packs') {
+      return json(res, 200, { packs: loadScenarioPacks() }, origin);
     }
 
     const user = authenticated(req, url);

@@ -31,7 +31,7 @@
 
 ## 怎么装
 
-把整个 `fde-workflow/` 目录放到对应工具的 skills 目录下（目录名保持 `fde-workflow`）：
+本项目副产品 skill 集中放在仓库根 `skills/`。把整个 `skills/fde-workflow/` 目录放到对应工具的 skills 目录下（目录名保持 `fde-workflow`）：
 
 | 工具 | 安装位置 |
 |---|---|
@@ -41,7 +41,7 @@
 
 ```bash
 git clone https://github.com/GodMaking/fde.git
-cp -R fde-workflow ~/.workbuddy/skills/
+cp -R fde/skills/fde-workflow ~/.workbuddy/skills/
 ```
 
 装完**新开一个会话**才对生效（技能的清单在会话开始时加载一次）。

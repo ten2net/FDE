@@ -9,7 +9,7 @@ import {
   Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users, Network,
 } from 'lucide-react';
 import data from './data/industries.json';
-import { askAgent, askAgentJob, submitApproval, cancelJob, artifactUrl, getAgentMode, setAgentMode, isRemoteConfigured, STAGE_LABEL } from './agent.js';
+import { askAgent, askAgentJob, submitApproval, cancelJob, artifactUrl, getAgentMode, setAgentMode, isRemoteConfigured, fetchScenarioPacks, STAGE_LABEL } from './agent.js';
 import ProjectView from './ProjectView.jsx';
 import { evaluatePractice, createProject } from './project.js';
 import { createLearningBackup, downloadLearningBackup, migratePracticeHistory } from './learning.js';
@@ -802,6 +802,9 @@ export default function App() {
   const [review, setReview] = usePersist('review', []);
   const [project, setProject] = usePersist('project', null);
   const [scenarioPack, setScenarioPack] = usePersist('scenario', createBlankScenario());
+  // 后端自动加载的案例包（.data/scenario-packs/*.fieldkit.json）
+  const [availablePacks, setAvailablePacks] = useState([]);
+  useEffect(() => { fetchScenarioPacks().then(setAvailablePacks); }, []);
   const [teamToken, setTeamToken] = usePersist('team_token', null);
   const [globalOpen, setGlobalOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
@@ -843,7 +846,7 @@ export default function App() {
         onPractice={id=>{setIndId(id);setView('practice');}}
         onProject={id=>{setIndId(id);if(!project)setProject(createProject(INDS.find(i=>i.id===id),STAGES));setView('project');}}/>}
       {view==='project' && <ProjectView industries={INDS} stages={STAGES} project={project} setProject={setProject} onBack={goHome}/>}
-      {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} onBack={goHome}/>}
+      {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} availablePacks={availablePacks} onLoadPack={setScenarioPack} onBack={goHome}/>}
       {view==='ontology' && <OntologyView onBack={goHome}/>}
       {view==='team' && <TeamView token={teamToken} setToken={setTeamToken} localProject={project} onBack={goHome}/>}
       {view==='practice' && <PracticeView onBack={goHome} initialIndustry={indId} history={history} setHistory={setHistory} review={review} setReview={setReview}/>}
