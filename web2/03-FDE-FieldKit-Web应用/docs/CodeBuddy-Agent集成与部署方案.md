@@ -1,6 +1,6 @@
 # CodeBuddy Agent SDK 集成与 Vercel 部署方案
 
-> 状态：技术方案 + 落地顺序第 1–4 步已实施，方案 A 已上线并完成公网联调排错（见文末「实施记录」）。
+> 状态：技术方案 + 落地顺序第 1–4 步已实施，方案 A 已上线并完成公网联调排错，静态/实时应答模式开关已上线（见文末「实施记录」）。
 >
 > 记录日期：2026-12-13；实施记录：2026-12-14。SDK、Vercel 限制和认证政策可能变化，实施前应重新核对官方文档并锁定依赖版本。
 
@@ -295,6 +295,14 @@ Node 可用 → CLI 可执行 → SDK 可加载 → API 认证成功 → 测试 
 - 公网端到端实测：`/api/healthz` 200；两域名 CORS 预检均回显自身；匿名建任务 202；公网任务 `completed`、answer 约 721 字；按前端监听逻辑统计可收到 380 个 delta。Vercel 重新部署后新 bundle 含 `assistant.delta` 监听。
 - CI 另修一处：`fieldkit-vercel.yml` 的 `working-directory` 与 Vercel 项目 Root Directory 重复拼接，导致 `web2/.../web2/...` 路径不存在；去掉后 `Deploy FieldKit Web to Vercel` 由 failure 转 success。
 
-### 8.7 下一步（生产化与增强）
+### 8.7 应答模式开关（2026-12-15）
+
+静态话术与实时 Agent 共存，默认静态：
+
+- `agent.js` 新增 `getAgentMode`/`setAgentMode`（localStorage key `fdekit_agent_mode`，`'local'|'remote'`，**默认 `local`**）与 `isRemoteConfigured()`（是否配了 `VITE_AGENT_API_BASE`/`URL`）。`askAgent({mode})` 按模式在本地逐题话术表（110 证券 + 9 行业手写话术）与远程 SSE 任务协议间切换。
+- AgentPanel 头部加「静态话术 / 实时 Agent」切换按钮（偏好持久化）；未配置后端时「实时 Agent」禁用并提示。两种模式的消息都保留在会话里。
+- 实测：两域名前端均加载含 `fdekit_agent_mode` 的新 bundle（`index-DqiEymKg.js`），Vercel 部署 success。
+
+### 8.8 下一步（生产化与增强）
 
 待做（需用户操作环境）：TLS/企业 SSO、公网认证与 Vercel→中国版 CodeBuddy 网络/延迟/合规实测、模型/沙箱/存储计费与配额对账、日志审计集中化、S3 产物正式接入与生命周期、灰度与回滚。第 6 节分析工具（固定 Python/SQL，隔离环境）与多轮会话仍可作为后续增强。
