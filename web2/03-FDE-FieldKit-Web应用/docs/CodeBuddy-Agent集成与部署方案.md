@@ -1,6 +1,6 @@
 # CodeBuddy Agent SDK 集成与 Vercel 部署方案
 
-> 状态：技术方案 + 落地顺序第 1–4 步已实施，方案 A 部署配置已就绪（见文末「实施记录」）。
+> 状态：技术方案 + 落地顺序第 1–4 步已实施，方案 A 已上线并完成公网联调排错（见文末「实施记录」）。
 >
 > 记录日期：2026-12-13；实施记录：2026-12-14。SDK、Vercel 限制和认证政策可能变化，实施前应重新核对官方文档并锁定依赖版本。
 
@@ -280,6 +280,21 @@ Node 可用 → CLI 可执行 → SDK 可加载 → API 认证成功 → 测试 
 - SDK 以 `<CLI bin 父目录>/dist/codebuddy-headless.js` 定位无头入口；全局 npm 安装的 CLI 把 dist 放在包目录里，导致容器报 `Cannot find module '/usr/local/dist/codebuddy-headless.js'` / `CLI process stdout closed unexpectedly`。Dockerfile 已补 `ln -s $(npm root -g)/@tencent-ai/codebuddy-code/dist /usr/local/dist`。在旧镜像容器里手动加该软链后，容器内 SDK probe 返回 `subtype=success`、结果「收到」，证明修复有效。
 - API Key 账户的默认模型可能不可用（CLI 报 `model ... service info not found`）。必须显式设置 `CODEBUDDY_MODEL`/`AGENT_MODEL` 为该账户支持的模型 ID（如 `deepseek-v4.1-flash`）；`agent.mjs` 已支持这两个环境变量（AGENT_MODEL 优先）。
 
-### 8.6 下一步（生产化与增强）
+### 8.6 公网联调排错（2026-12-15，三处前端/部署修复）
+
+方案 A 上线后，两个前端域名访问 Agent 先后报三种错，逐一定位并修复：
+
+1. **`Failed to fetch`（自定义域名 `fieldkit.luckybrother.cc`）** → CORS 白名单只配了 Vercel 域名。后端 `FIELDKIT_ORIGIN` 改为**逗号分隔多域名**（`https://fde-2zpr.vercel.app,https://fieldkit.luckybrother.cc`），`index.mjs` 与 `agent.mjs` 均按请求 `Origin` 回显匹配值（SSE 与产物下载的 CORS 头同步修复）。
+2. **`创建任务失败 (401)`（Vercel 域名）** → Agent 接口原本在团队登录认证之后，未登录用户无 `fdekit_team_token` 导致 401。将 `/api/agent/*` 路由**移到认证之前**，未登录用户用 `anon:<IP>` 身份参与既有配额/限流；团队/项目 API 仍需登录（实测无 token 访问 `/api/state` 仍 401）。
+3. **`（无应答内容）`（两域名）** → 前端 `consumeEvents` 的 `namedTypes` **漏了 `assistant.delta`**：EventSource 只对列表中的具名事件注册 `addEventListener`，`onmessage` 只处理匿名事件，导致后端 148–380 段 delta 全部丢失、`acc` 始终为空。补上 `assistant.delta` 后部署验证通过。
+
+部署侧同时修正（本环境实测）：
+
+- Tunnel 按现有 `vibe-astock` 的成熟模式改用**凭据文件 + `config.yml` + `network_mode: service:agent-api`**（`cloudflared tunnel create fieldkit-api` + `route dns fieldkit-api fieldkit-api.luckybrother.cc`），不再用 token；`protocol: http2` 规避本机 QUIC/IPv6 不通；`agent-api` 用 host 网络规避 Docker bridge 地址池耗尽。
+- 权限修复：宿主机 `.data` 改为 UID 1000（容器 node 用户）可写；新建的凭据 JSON 从 400 改为 644（容器内非 root 可读）；`FIELDKIT_ORIGIN` 修正为双域名。
+- 公网端到端实测：`/api/healthz` 200；两域名 CORS 预检均回显自身；匿名建任务 202；公网任务 `completed`、answer 约 721 字；按前端监听逻辑统计可收到 380 个 delta。Vercel 重新部署后新 bundle 含 `assistant.delta` 监听。
+- CI 另修一处：`fieldkit-vercel.yml` 的 `working-directory` 与 Vercel 项目 Root Directory 重复拼接，导致 `web2/.../web2/...` 路径不存在；去掉后 `Deploy FieldKit Web to Vercel` 由 failure 转 success。
+
+### 8.7 下一步（生产化与增强）
 
 待做（需用户操作环境）：TLS/企业 SSO、公网认证与 Vercel→中国版 CodeBuddy 网络/延迟/合规实测、模型/沙箱/存储计费与配额对账、日志审计集中化、S3 产物正式接入与生命周期、灰度与回滚。第 6 节分析工具（固定 Python/SQL，隔离环境）与多轮会话仍可作为后续增强。
