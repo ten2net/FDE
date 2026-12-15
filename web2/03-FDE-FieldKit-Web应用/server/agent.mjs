@@ -14,9 +14,13 @@ import { randomBytes, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { query } from '@tencent-ai/agent-sdk';
 import { createArtifactStore } from './artifact-store.mjs';
+import { validateScenarioPack } from '../src/scenario-validation.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const jobsDir = path.join(root, '.data', 'agent-jobs');
+// 案例包自动加载目录：与 index.mjs 的 PACKS_DIR 保持一致（宿主 data/scenario-packs 绑定挂载到此）
+const PACKS_DIR = process.env.SCENARIO_PACKS_DIR || path.join(root, '.data', 'scenario-packs');
+const MAX_PACK_WRITES = 20; // scenario-pack 任务单任务直通写入次数上限（防滥用）
 const artifactStore = createArtifactStore(jobsDir);
 const STORE_KIND = (process.env.AGENT_ARTIFACT_STORE || 'local').toLowerCase();
 
@@ -108,6 +112,52 @@ function buildSystemPrompt({ faq, industry, project }) {
     ...SKILL_PROMPTS.flatMap(s => ['', `【${s.name} skill 规范（按需适用）】`, s.text]),
     ...(SKILL_PROMPTS.length ? ['（以上 skill 规范仅在相关任务时适用：fde-industry-pack 用于生成行业案例包/.fieldkit.json，fde-workflow 用于 FDE 九步交付方法论；普通 FAQ 应答忽略。）'] : []),
   ].join('\n');
+}
+
+// 生成行业案例包任务的 systemPrompt：在通用 skill 规范上追加明确的文件写入指令
+function buildSystemPromptForPack(industryPath) {
+  const full = [industryPath?.l1?.name, industryPath?.l2?.name, industryPath?.l3?.name].filter(Boolean).join(' / ');
+  return buildSystemPrompt({}) + '\n\n' + [
+    '【当前任务：使用 fde-industry-pack skill 生成行业案例包】',
+    `行业全称（国民经济三级分类）：${full}`,
+    `行业短名：${industryPath?.l3?.shortName || industryPath?.l3?.name || '自定义行业'}`,
+    `产物前缀 slug：${industryPath?.l3?.slug || 'custom-industry'}`,
+    '请直接用 Write 工具在当前目录写入两个文件，写完即止，无需等待人工批准：',
+    '1) preview.md：对齐现有 10 篇结构的 Markdown 案例包（九步固定名称、本体四件套、参考表）。',
+    '2) <slug>.fieldkit.json：schemaVersion=fieldkit-scenario/v1 的合法 JSON，九步 FAQ（S1–S9，answerPoints 非空）。',
+    '两份产物中的数字与 [需确认] 标记必须一致；所有未给数字标 [需确认]，声明为教学合成值。',
+  ].join('\n');
+}
+
+// 生成任务的执行 prompt（替代普通 FAQ 应答 prompt）
+function buildPackJobPrompt(industryPath) {
+  const full = [industryPath?.l1?.name, industryPath?.l2?.name, industryPath?.l3?.name].filter(Boolean).join(' / ');
+  return `请使用 fde-industry-pack skill，为「${full}」生成一个 FDE 行业案例包。` +
+    `在当前工作目录写入 preview.md 与 ${industryPath?.l3?.slug || 'custom-industry'}.fieldkit.json 两个文件。` +
+    '严格遵循 system prompt 中的 fde-industry-pack 规范与案例包结构，写完两个文件后简要说明即可。';
+}
+
+// 将任务目录内合法产物落盘到案例包自动加载目录（宿主绑定挂载，前端实时热加载）
+function persistScenarioPack(job, pushEvent) {
+  try {
+    fs.mkdirSync(PACKS_DIR, { recursive: true });
+    const files = fs.readdirSync(job.workDir).filter(f => f.endsWith('.fieldkit.json'));
+    if (!files.length) {
+      pushEvent(job, 'pack.invalid', { errors: ['未生成 .fieldkit.json 产物'] });
+      return;
+    }
+    const file = files[0];
+    const pack = JSON.parse(fs.readFileSync(path.join(job.workDir, file), 'utf8'));
+    const errors = validateScenarioPack(pack);
+    if (errors.length) {
+      pushEvent(job, 'pack.invalid', { errors });
+      return;
+    }
+    fs.copyFileSync(path.join(job.workDir, file), path.join(PACKS_DIR, file));
+    pushEvent(job, 'pack.persisted', { file, dir: PACKS_DIR });
+  } catch (err) {
+    pushEvent(job, 'pack.invalid', { errors: [err?.message || String(err)] });
+  }
 }
 
 function findContext(industries, { faqId, industryId, projectId }, projects) {
@@ -265,15 +315,21 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
           const { faq, industry, project } = findContext(industries, {
             faqId: job.faqId, industryId: job.industryId, projectId: job.projectId,
           }, projects);
+          const isPack = job.taskType === 'scenario-pack';
+          const systemPrompt = isPack
+            ? buildSystemPromptForPack(job.industryPath)
+            : buildSystemPrompt({ faq, industry, project });
           const opts = sdkOptions(
-            buildSystemPrompt({ faq, industry, project }),
+            systemPrompt,
             job.workDir,
             makeCanUseTool(job, job.workDir),
             makeHooks(job),
           );
           opts.abortController = controller;
           const q = query({
-            prompt: `请回答学员问题：${job.question}\n\n（请严格遵循 system prompt 的输出规范；本 FAQ 的 answerPoints 已由后端注入。）`,
+            prompt: isPack
+              ? buildPackJobPrompt(job.industryPath)
+              : `请回答学员问题：${job.question}\n\n（请严格遵循 system prompt 的输出规范；本 FAQ 的 answerPoints 已由后端注入。）`,
             options: opts,
           });
           job._query = q;
@@ -301,6 +357,8 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
           }
           clearTimeout(timer);
           if (job.status === 'cancelled') return;
+          // scenario-pack 任务：先把合法产物落盘到自动加载目录，再推 completed
+          if (job.taskType === 'scenario-pack') persistScenarioPack(job, pushEvent);
           Object.assign(job, { status: 'completed', answer, finishedAt: now() });
           pushEvent(job, 'job.completed', { durationMs: Date.parse(job.finishedAt) - Date.parse(job.createdAt) });
           saveJob(job);
@@ -372,6 +430,12 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
         const target = input?.file_path || input?.path || input?.notebook_path || input?.filePath;
         if (!isPathInsideTask(workDir, target)) {
           return deny(`只允许写入当前任务目录：${target || '(空)'}`);
+        }
+        // scenario-pack 任务：仅对任务目录内的 .fieldkit.json/.md 直通放行（有次数上限），避免审批卡死
+        if (job.taskType === 'scenario-pack' && /\.(fieldkit\.json|md)$/i.test(String(target))) {
+          job.packWrites = (job.packWrites || 0) + 1;
+          if (job.packWrites > MAX_PACK_WRITES) return deny(`案例包写入次数超限（${MAX_PACK_WRITES}）`);
+          return allow();
         }
         return await requestApproval(job, toolName, input, `写入文件：${path.basename(String(target))}`);
       }
@@ -500,6 +564,7 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
         environment: ENVIRONMENT, maxTurns: MAX_TURNS, maxBudgetUsd: MAX_BUDGET_USD,
         artifactStore: STORE_KIND,
         skills: SKILL_PROMPTS.map(s => s.name),
+        scenarioPackWriteAllowlist: true,
         tools: { safe: [...SAFE_TOOLS], web: [...WEB_TOOLS], doc: [...DOC_TOOLS], approval: [...APPROVAL_TOOLS] },
         webRequestLimit: MAX_WEB_REQUESTS, webAllowedDomains: WEB_ALLOWED_DOMAINS,
         approvalTimeoutMs: APPROVAL_TIMEOUT_MS,
@@ -547,8 +612,11 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
     if (req.method === 'POST' && url.pathname === '/api/agent/jobs') {
       return (async () => {
         const input = await readJson(req);
-        const { faqId, question, projectId, industryId, mode, idempotencyKey } = input;
+        const { faqId, question, projectId, industryId, mode, idempotencyKey, taskType, industryPath } = input;
         if (!question) return send(400, { error: 'question 为必填项' });
+        if (taskType === 'scenario-pack' && !industryPath?.l3?.name) {
+          return send(400, { error: '生成案例包需要选择三级行业' });
+        }
 
         const { faq, industry, project } = findContext(industries, { faqId, industryId, projectId }, projects);
         if (faqId && !faq) return send(404, { error: `未找到 FAQ: ${faqId}` });
@@ -567,8 +635,10 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
         const job = {
           jobId, status: 'queued', faqId: faqId || null, question,
           industryId: industry?.id || industryId || null, projectId: projectId || null,
+          taskType: taskType === 'scenario-pack' ? 'scenario-pack' : null,
+          industryPath: taskType === 'scenario-pack' ? industryPath : null,
           mode: mode || 'full', ownerId: user.id, createdAt: now(),
-          events: [], approvals: new Map(), workDir, attempt: 0,
+          events: [], approvals: new Map(), workDir, attempt: 0, packWrites: 0,
         };
         jobs.set(jobId, job);
         fs.mkdirSync(workDir, { recursive: true });

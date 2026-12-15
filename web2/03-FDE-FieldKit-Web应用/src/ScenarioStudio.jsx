@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, Download, FilePlus2, Layers3, MessageSquareText, Play, Plus, Send, Trash2, Upload, Users } from 'lucide-react';
 import { evaluatePractice } from './project.js';
 import { nextFollowUp, SCENARIO_SCHEMA, validateScenarioPack } from './scenario.js';
+import ScenarioPackWizard from './ScenarioPackWizard.jsx';
 
 function downloadPack(pack) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json;charset=utf-8' }));
@@ -12,7 +13,7 @@ function downloadPack(pack) {
   URL.revokeObjectURL(url);
 }
 
-export default function ScenarioStudio({ stages, pack, setPack, onBack, availablePacks = [], onLoadPack }) {
+export default function ScenarioStudio({ stages, pack, setPack, onBack, availablePacks = [], onLoadPack, onRefreshPacks }) {
   const [activeFaq, setActiveFaq] = useState(0);
   const [answer, setAnswer] = useState('');
   const [turns, setTurns] = useState([]);
@@ -83,6 +84,8 @@ export default function ScenarioStudio({ stages, pack, setPack, onBack, availabl
         <input ref={fileRef} hidden type="file" accept="application/json,.json" onChange={event => event.target.files[0] && importPack(event.target.files[0])}/></div>
     </section>
     {importError && <div className="studio-error">{importError}</div>}
+
+    <ScenarioPackWizard onGenerated={applyPack} onRefresh={onRefreshPacks} />
 
     {availablePacks.length > 0 && <section className="studio-section">
       <h3>可加载案例包 <small>自动发现自后端 scenario-packs 目录，点击一键载入</small></h3>

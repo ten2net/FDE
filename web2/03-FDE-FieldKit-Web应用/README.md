@@ -89,6 +89,22 @@ fde-toolbox/
 3. 运行 `node scripts/gen-data.mjs` 重新生成 `src/data/industries.json`
 4. 数据为确定性生成（稳定哈希选题），可复现
 
+## AI 创作向导：生成行业案例包
+
+在「场景工作室」顶部的 **AI 创作向导** 中，依次选择国民经济一级门类 / 二级大类 / 三级中类（数据来自 `src/data/gbt4754-tree.json`，精简 GB/T 4754-2017），点击「生成案例包」。后端会以 `taskType=scenario-pack` 调用 Agent，注入 `fde-industry-pack` skill 规范，让 agent 产出双产物：
+
+- `<slug>.fieldkit.json`：合法 `fieldkit-scenario/v1` 案例包，落盘到 `data/scenario-packs/`（宿主绑定挂载到容器），`GET /api/scenario-packs` 实时热加载，可在场景工作室「一键载入」；
+- `preview.md`：对齐现有 10 篇结构的 Markdown 预览产物（可在向导中下载）。
+
+生成任务对任务目录内的 `.fieldkit.json` / `.md` 写入直通放行（有次数上限），普通问答任务仍走人工审批，不受影响。
+
+**发布到线上知识库（宿主侧完成，后端不碰 git）**：容器内无 git 凭据，向导生成只让 FieldKit 场景即时生效；要让 GitHub Pages 上的 Dashboard 也更新，按以下步骤：
+
+1. 在场景工作室试演复核生成的案例包；
+2. 运行 `bash scripts/publish-scenario-packs.sh` 查看待发布清单（默认 dry-run）；
+3. 按 `skills/fde-industry-pack/references/pack-template.md` 人工补全 `docs/16-fde-workflow行业落地实战/NN-行业名.md` 的九步正文，并更新该目录 `README.md` 表格与根 `_sidebar.md` 的 `**16 fde-workflow 行业落地实战**` 轨道；
+4. 确认无误后运行 `bash scripts/publish-scenario-packs.sh --commit` 提交推送（走已配置 SSH over 443 remote）。脚本不会自动提交半成品。
+
 ## 部署（方案 A：Vercel 前端 + 独立 Node Agent 服务）
 
 前端静态托管在 Vercel，Agent API 运行在独立 Node 服务（容器）。两者通过 HTTPS 通信，令牌只留在服务端。
@@ -104,6 +120,7 @@ curl http://127.0.0.1:4175/api/healthz   # {"ok":true,...}
 
 - 镜像固定 Node 22、CodeBuddy CLI `2.191.1`、`@tencent-ai/agent-sdk@0.3.313`，非 root 运行。
 - `.data/` 挂载为卷：任务队列、产物、团队数据重启不丢。
+- `data/scenario-packs/` 绑定挂载为案例包自动加载目录；容器以 node(uid 1000) 运行，宿主该目录需可写——首次部署若由 root 创建，请先执行 `chown -R 1000:1000 data/scenario-packs`，否则向导生成的案例包无法自动落盘（任务会记录 `pack.invalid` 的 EACCES 错误）。
 - 生产务必设 `CODEBUDDY_API_KEY`（个人 API Key）或改用企业 OAuth；`FIELDKIT_ORIGIN` 设为 Vercel 域名以通过 CORS。
 - 生产务必显式设置 `CODEBUDDY_MODEL`（或 `AGENT_MODEL`）为该 API Key 账户支持的模型 ID（如 `deepseek-v4.1-flash`）；API Key 账户的默认模型可能不可用，表现为 CLI 报 `model ... service info not found`。
 - 详细环境变量见 `.env.example`；认证/权限/网络区域/合规注意事项见方案文档第 4、5 节。

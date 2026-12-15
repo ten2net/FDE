@@ -804,7 +804,8 @@ export default function App() {
   const [scenarioPack, setScenarioPack] = usePersist('scenario', createBlankScenario());
   // 后端自动加载的案例包（.data/scenario-packs/*.fieldkit.json）
   const [availablePacks, setAvailablePacks] = useState([]);
-  useEffect(() => { fetchScenarioPacks().then(setAvailablePacks); }, []);
+  const refreshPacks = () => fetchScenarioPacks().then(setAvailablePacks);
+  useEffect(() => { refreshPacks(); }, []);
   const [teamToken, setTeamToken] = usePersist('team_token', null);
   const [globalOpen, setGlobalOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
@@ -846,7 +847,7 @@ export default function App() {
         onPractice={id=>{setIndId(id);setView('practice');}}
         onProject={id=>{setIndId(id);if(!project)setProject(createProject(INDS.find(i=>i.id===id),STAGES));setView('project');}}/>}
       {view==='project' && <ProjectView industries={INDS} stages={STAGES} project={project} setProject={setProject} onBack={goHome}/>}
-      {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} availablePacks={availablePacks} onLoadPack={setScenarioPack} onBack={goHome}/>}
+      {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} availablePacks={availablePacks} onLoadPack={setScenarioPack} onRefreshPacks={refreshPacks} onBack={goHome}/>}
       {view==='ontology' && <OntologyView onBack={goHome}/>}
       {view==='team' && <TeamView token={teamToken} setToken={setTeamToken} localProject={project} onBack={goHome}/>}
       {view==='practice' && <PracticeView onBack={goHome} initialIndustry={indId} history={history} setHistory={setHistory} review={review} setReview={setReview}/>}

@@ -212,7 +212,7 @@ function getTeamToken() {
 
 // 通过任务协议调用 Agent：POST 建任务 → SSE 接收事件 → onEvent 逐事件回调。
 // 返回 Promise<{ jobId, answer, status }>。SSE 失败时回退轮询任务状态。
-export function askAgentJob({ faq, industry, question, projectId, onEvent, onStatus, onJob } = {}) {
+export function askAgentJob({ faq, industry, question, projectId, onEvent, onStatus, onJob, taskType, industryPath } = {}) {
   const token = getTeamToken();
   const qText = question || faq?.question;
   if (!qText) return Promise.reject(new Error('缺少问题文本'));
@@ -222,6 +222,8 @@ export function askAgentJob({ faq, industry, question, projectId, onEvent, onSta
     industryId: industry?.id || undefined,
     question: qText,
     projectId: projectId || undefined,
+    ...(taskType ? { taskType } : {}),
+    ...(industryPath ? { industryPath } : {}),
   };
 
   return fetch(`${AGENT_API_BASE}/agent/jobs`, {
@@ -303,6 +305,7 @@ function consumeEvents(jobId, token, onEvent, onStatus) {
       'job.cancelled', 'job.timeout', 'job.retry', 'job.error', 'job.interrupted', 'done',
       'assistant.delta', // 流式文本增量：必须具名监听，否则答案始终为空
       'tool.started', 'tool.completed', 'approval.required', 'approval.decided', 'approval.timeout', 'artifact.created',
+      'pack.persisted', 'pack.invalid',
     ];
     namedTypes.forEach(type => es.addEventListener(type, (e) => {
       try { handleEvent(JSON.parse(e.data)); } catch {}

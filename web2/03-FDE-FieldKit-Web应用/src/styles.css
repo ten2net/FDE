@@ -622,3 +622,21 @@ main{min-height:calc(100vh - 64px)}
   .onto-detail-row{grid-template-columns:1fr;gap:3px}
   .onto-item-detail{padding-left:12px}
 }
+
+/* —— AI 创作向导（国民经济三级行业 → 案例包生成）—— */
+.wizard-panel{border-color:var(--brand-soft)}
+.wizard-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.wizard-row label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);font-weight:600}
+.wizard-select{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--ink);font-size:13px;width:100%}
+.wizard-select:focus{outline:none;border-color:var(--brand)}
+.wizard-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.wizard-generate{display:inline-flex;align-items:center;gap:6px}
+.wizard-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green)}
+.wizard-badge.bad{color:var(--red)}
+.wizard-log{margin-top:12px;padding:10px 12px;max-height:160px;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:9px;font-size:12px;line-height:1.6;white-space:pre-wrap;color:var(--dim)}
+.wizard-artifacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wizard-artifact{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--brand);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.wizard-artifact:hover{border-color:var(--brand)}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:720px){.wizard-row{grid-template-columns:1fr}}

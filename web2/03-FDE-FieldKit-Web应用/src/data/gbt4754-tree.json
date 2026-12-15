@@ -1,0 +1,188 @@
+{
+  "version": "GB/T 4754-2017-lite",
+  "note": "国民经济行业分类精简版（教学用向导数据）。一级=门类，二级=大类，三级=中类。非全量，仅取常见项。",
+  "industries": [
+    { "code": "A", "name": "农、林、牧、渔业", "children": [
+      { "code": "A01", "name": "农业", "children": [
+        { "code": "A011", "name": "谷物种植", "slug": "grain-farming", "shortName": "谷物种植" },
+        { "code": "A013", "name": "蔬菜、食用菌及园艺作物种植", "slug": "vegetable-farming", "shortName": "蔬菜园艺" }
+      ] },
+      { "code": "A03", "name": "畜牧业", "children": [
+        { "code": "A031", "name": "牲畜饲养", "slug": "livestock", "shortName": "牲畜饲养" }
+      ] }
+    ] },
+    { "code": "B", "name": "采矿业", "children": [
+      { "code": "B06", "name": "煤炭开采和洗选业", "children": [
+        { "code": "B061", "name": "烟煤和无烟煤开采洗选", "slug": "coal-mining", "shortName": "煤炭开采" }
+      ] },
+      { "code": "B07", "name": "石油和天然气开采业", "children": [
+        { "code": "B071", "name": "石油开采", "slug": "oil-gas-extraction", "shortName": "石油开采" }
+      ] }
+    ] },
+    { "code": "C", "name": "制造业", "children": [
+      { "code": "C13", "name": "农副食品加工业", "children": [
+        { "code": "C133", "name": "植物油加工", "slug": "food-processing", "shortName": "农副食品加工" }
+      ] },
+      { "code": "C27", "name": "医药制造业", "children": [
+        { "code": "C271", "name": "化学药品原料药制造", "slug": "pharma-api", "shortName": "原料药制造" },
+        { "code": "C272", "name": "化学药品制剂制造", "slug": "pharma-preparation", "shortName": "药品制剂" }
+      ] },
+      { "code": "C35", "name": "专用设备制造业", "children": [
+        { "code": "C358", "name": "医疗仪器设备及器械制造", "slug": "medical-device", "shortName": "医疗器械制造" },
+        { "code": "C351", "name": "矿山、冶金、建筑专用设备制造", "slug": "industrial-equipment", "shortName": "工业装备制造" }
+      ] },
+      { "code": "C36", "name": "汽车制造业", "children": [
+        { "code": "C361", "name": "汽车整车制造", "slug": "auto-manufacturing", "shortName": "整车制造" },
+        { "code": "C366", "name": "汽车零部件及配件制造", "slug": "auto-parts", "shortName": "汽车零部件" }
+      ] },
+      { "code": "C38", "name": "电气机械和器材制造业", "children": [
+        { "code": "C381", "name": "电机制造", "slug": "electric-motor", "shortName": "电机制造" },
+        { "code": "C384", "name": "电池制造", "slug": "battery-manufacturing", "shortName": "电池制造" }
+      ] },
+      { "code": "C39", "name": "计算机、通信和其他电子设备制造业", "children": [
+        { "code": "C391", "name": "计算机制造", "slug": "computer-manufacturing", "shortName": "计算机制造" },
+        { "code": "C394", "name": "通信设备制造", "slug": "telecom-equipment", "shortName": "通信设备制造" }
+      ] }
+    ] },
+    { "code": "D", "name": "电力、热力、燃气及水生产和供应业", "children": [
+      { "code": "D44", "name": "电力、热力生产和供应业", "children": [
+        { "code": "D441", "name": "电力生产", "slug": "power-generation", "shortName": "电力生产" },
+        { "code": "D442", "name": "电力供应", "slug": "power-supply", "shortName": "电力供应" }
+      ] },
+      { "code": "D45", "name": "燃气生产和供应业", "children": [
+        { "code": "D451", "name": "燃气生产和供应", "slug": "gas-supply", "shortName": "燃气供应" }
+      ] }
+    ] },
+    { "code": "E", "name": "建筑业", "children": [
+      { "code": "E48", "name": "土木建筑服务业", "children": [
+        { "code": "E481", "name": "铁路、道路、隧道和桥梁工程建筑", "slug": "infrastructure-construction", "shortName": "基建工程" }
+      ] },
+      { "code": "E49", "name": "建筑安装业", "children": [
+        { "code": "E491", "name": "电气安装", "slug": "electrical-installation", "shortName": "电气安装" }
+      ] }
+    ] },
+    { "code": "F", "name": "批发和零售业", "children": [
+      { "code": "F51", "name": "批发业", "children": [
+        { "code": "F514", "name": "文化、体育用品及器材批发", "slug": "wholesale", "shortName": "文化用品批发" }
+      ] },
+      { "code": "F52", "name": "零售业", "children": [
+        { "code": "F521", "name": "综合零售", "slug": "general-retail", "shortName": "综合零售" },
+        { "code": "F529", "name": "互联网零售", "slug": "ecommerce-retail", "shortName": "互联网零售" }
+      ] }
+    ] },
+    { "code": "G", "name": "交通运输、仓储和邮政业", "children": [
+      { "code": "G53", "name": "铁路运输业", "children": [
+        { "code": "G531", "name": "铁路旅客运输", "slug": "rail-passenger", "shortName": "铁路客运" }
+      ] },
+      { "code": "G54", "name": "道路运输业", "children": [
+        { "code": "G542", "name": "公路旅客运输", "slug": "road-freight", "shortName": "道路运输" }
+      ] },
+      { "code": "G59", "name": "仓储业", "children": [
+        { "code": "G591", "name": "普通货物仓储", "slug": "warehousing", "shortName": "仓储服务" }
+      ] }
+    ] },
+    { "code": "H", "name": "住宿和餐饮业", "children": [
+      { "code": "H61", "name": "住宿业", "children": [
+        { "code": "H611", "name": "旅游饭店", "slug": "hotel", "shortName": "酒店住宿" }
+      ] },
+      { "code": "H62", "name": "餐饮业", "children": [
+        { "code": "H621", "name": "正餐服务", "slug": "restaurant", "shortName": "餐饮服务" }
+      ] }
+    ] },
+    { "code": "I", "name": "信息传输、软件和信息技术服务业", "children": [
+      { "code": "I63", "name": "电信、广播电视和卫星传输服务", "children": [
+        { "code": "I631", "name": "电信服务", "slug": "telecom", "shortName": "电信服务" }
+      ] },
+      { "code": "I64", "name": "互联网和相关服务", "children": [
+        { "code": "I641", "name": "互联网接入及相关服务", "slug": "internet-service", "shortName": "互联网服务" }
+      ] },
+      { "code": "I65", "name": "软件和信息技术服务业", "children": [
+        { "code": "I651", "name": "软件开发", "slug": "software-development", "shortName": "软件开发" },
+        { "code": "I653", "name": "信息系统集成和物联网技术服务", "slug": "system-integration", "shortName": "系统集成" }
+      ] }
+    ] },
+    { "code": "J", "name": "金融业", "children": [
+      { "code": "J66", "name": "货币金融服务", "children": [
+        { "code": "J661", "name": "中央银行服务", "slug": "central-bank", "shortName": "中央银行" },
+        { "code": "J662", "name": "货币银行服务", "slug": "banking", "shortName": "银行服务" }
+      ] },
+      { "code": "J67", "name": "资本市场服务", "children": [
+        { "code": "J671", "name": "证券市场服务", "slug": "securities", "shortName": "证券服务" }
+      ] },
+      { "code": "J68", "name": "保险业", "children": [
+        { "code": "J681", "name": "人身保险", "slug": "life-insurance", "shortName": "保险服务" }
+      ] }
+    ] },
+    { "code": "K", "name": "房地产业", "children": [
+      { "code": "K70", "name": "房地产业", "children": [
+        { "code": "K701", "name": "房地产开发经营", "slug": "real-estate", "shortName": "房地产开发" }
+      ] }
+    ] },
+    { "code": "L", "name": "租赁和商务服务业", "children": [
+      { "code": "L71", "name": "租赁业", "children": [
+        { "code": "L711", "name": "机械设备经营租赁", "slug": "equipment-rental", "shortName": "设备租赁" }
+      ] },
+      { "code": "L72", "name": "商务服务业", "children": [
+        { "code": "L722", "name": "法律服务", "slug": "legal-service", "shortName": "法律服务" },
+        { "code": "L724", "name": "广告业", "slug": "advertising", "shortName": "广告服务" }
+      ] }
+    ] },
+    { "code": "M", "name": "科学研究和技术服务业", "children": [
+      { "code": "M73", "name": "研究和试验发展", "children": [
+        { "code": "M731", "name": "自然科学研究和试验发展", "slug": "research-institute", "shortName": "科研院所" },
+        { "code": "M734", "name": "医学研究和试验发展", "slug": "medical-research", "shortName": "医学研究" }
+      ] },
+      { "code": "M74", "name": "专业技术服务业", "children": [
+        { "code": "M741", "name": "测绘服务", "slug": "surveying", "shortName": "测绘服务" },
+        { "code": "M744", "name": "工程勘察设计", "slug": "engineering-design", "shortName": "工程设计" }
+      ] }
+    ] },
+    { "code": "N", "name": "水利、环境和公共设施管理业", "children": [
+      { "code": "N76", "name": "水利管理业", "children": [
+        { "code": "N761", "name": "防洪除涝设施管理", "slug": "water-conservancy", "shortName": "水利管理" }
+      ] },
+      { "code": "N77", "name": "生态保护和环境治理业", "children": [
+        { "code": "N771", "name": "大气污染治理", "slug": "environmental-treatment", "shortName": "环境治理" }
+      ] }
+    ] },
+    { "code": "O", "name": "居民服务、修理和其他服务业", "children": [
+      { "code": "O80", "name": "居民服务业", "children": [
+        { "code": "O801", "name": "家庭服务", "slug": "household-service", "shortName": "家庭服务" }
+      ] },
+      { "code": "O81", "name": "机动车、电子产品和日用产品修理业", "children": [
+        { "code": "O811", "name": "汽车修理与维护", "slug": "auto-repair", "shortName": "汽车维修" }
+      ] }
+    ] },
+    { "code": "P", "name": "教育", "children": [
+      { "code": "P82", "name": "教育", "children": [
+        { "code": "P821", "name": "初中教育", "slug": "secondary-education", "shortName": "中学教育" },
+        { "code": "P824", "name": "高等教育", "slug": "higher-education", "shortName": "高等教育" }
+      ] }
+    ] },
+    { "code": "Q", "name": "卫生和社会工作", "children": [
+      { "code": "Q84", "name": "卫生", "children": [
+        { "code": "Q841", "name": "医院", "slug": "hospital", "shortName": "医院" },
+        { "code": "Q843", "name": "专业公共卫生服务", "slug": "public-health", "shortName": "公共卫生" }
+      ] },
+      { "code": "Q85", "name": "社会工作", "children": [
+        { "code": "Q851", "name": "提供住宿社会工作", "slug": "social-work", "shortName": "社会工作" }
+      ] }
+    ] },
+    { "code": "R", "name": "文化、体育和娱乐业", "children": [
+      { "code": "R86", "name": "新闻和出版业", "children": [
+        { "code": "R861", "name": "新闻业", "slug": "news-media", "shortName": "新闻出版" }
+      ] },
+      { "code": "R89", "name": "体育", "children": [
+        { "code": "R891", "name": "体育组织", "slug": "sports", "shortName": "体育服务" }
+      ] }
+    ] },
+    { "code": "S", "name": "公共管理、社会保障和社会组织", "children": [
+      { "code": "S91", "name": "中国共产党机关、国家机构", "children": [
+        { "code": "S912", "name": "国家行政机构", "slug": "government", "shortName": "政务服务" }
+      ] },
+      { "code": "S94", "name": "社会保障", "children": [
+        { "code": "S941", "name": "社会保险经办机构", "slug": "social-security", "shortName": "社会保障" }
+      ] }
+    ] }
+  ]
+}
