@@ -18,9 +18,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web2/03-FDE-FieldKit-Web应用
+    # 注意：Vercel 项目已配置 Root Directory = web2/03-FDE-FieldKit-Web应用
+    # 因此这里必须在仓库根执行，不能设 working-directory（否则路径会重复拼接）
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -37,9 +36,6 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: web2/03-FDE-FieldKit-Web应用/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci --registry=https://registry.npmjs.org/
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
