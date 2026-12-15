@@ -290,6 +290,7 @@ function consumeEvents(jobId, token, onEvent, onStatus) {
     const namedTypes = [
       'job.started', 'job.queued', 'job.running', 'job.result', 'job.completed', 'job.failed',
       'job.cancelled', 'job.timeout', 'job.retry', 'job.error', 'job.interrupted', 'done',
+      'assistant.delta', // 流式文本增量：必须具名监听，否则答案始终为空
       'tool.started', 'tool.completed', 'approval.required', 'approval.decided', 'approval.timeout', 'artifact.created',
     ];
     namedTypes.forEach(type => es.addEventListener(type, (e) => {
