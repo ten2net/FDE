@@ -10,7 +10,9 @@ const dataDir = path.join(root, '.data');
 const dbPath = path.join(dataDir, 'team.json');
 const port = Number(process.env.PORT || 4175);
 const host = process.env.HOST || '127.0.0.1';
-const allowedOrigin = process.env.FIELDKIT_ORIGIN || 'http://localhost:5173';
+// 支持多个前端域名（逗号分隔），例如 Vercel 域名 + 自定义域名
+const allowedOrigins = (process.env.FIELDKIT_ORIGIN || 'http://localhost:5173')
+  .split(',').map(s => s.trim()).filter(Boolean);
 
 function initialDb() {
   return { users: [], sessions: [], organizations: [], projects: [], comments: [], reviews: [], audit: [] };
@@ -59,7 +61,7 @@ function json(res, status, body, origin) {
 
 // Agent 路由单例：industries 只读一次，任务状态在 agent.mjs 内以 Map 维护。
 const agentIndustries = JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'industries.json'), 'utf8')).industries || [];
-const agentRoute = createAgentRoutes({ industries: agentIndustries, projects: db.projects, json, origin: allowedOrigin });
+const agentRoute = createAgentRoutes({ industries: agentIndustries, projects: db.projects, json, allowedOrigins });
 async function body(req) {
   let text = '';
   for await (const chunk of req) {
@@ -76,7 +78,9 @@ function authenticated(req, url) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const origin = req.headers.origin === allowedOrigin ? allowedOrigin : allowedOrigin;
+  // 回显被允许的 Origin；不匹配的请求仍回第一个值（浏览器会自行拦截跨域响应）
+  const reqOrigin = req.headers.origin;
+  const origin = reqOrigin && allowedOrigins.includes(reqOrigin) ? reqOrigin : allowedOrigins[0];
   if (req.method === 'OPTIONS') {
     res.writeHead(204, { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
     return res.end();
@@ -113,15 +117,19 @@ const server = http.createServer(async (req, res) => {
       saveDb();
       return json(res, 200, { token, user: publicUser(user) }, origin);
     }
-    const user = authenticated(req, url);
-    if (!user) return json(res, 401, { error: '请先登录' }, origin);
-
-    // Agent 路由：按 faqId 注入上下文、SDK 调用、任务协议。
-    // industries 从构建产物读取；projects/db 复用团队服务的持久化数据。
+    // Agent 路由：允许匿名访问（用 IP 作为身份做配额/限流），未登录也能直接问 Agent。
+    // 已登录用户沿用其 session；团队/项目 API 仍需登录（见下方 authenticated）。
     if (url.pathname.startsWith('/api/agent/')) {
-      await agentRoute(req, res, url, user);
+      const agentUser = authenticated(req, url) || {
+        id: 'anon:' + (req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown'),
+        name: '匿名访客',
+      };
+      await agentRoute(req, res, url, agentUser);
       if (res._agentHandled || res.writableEnded) return; // agent 路由已自行响应（含 SSE 长连接）
     }
+
+    const user = authenticated(req, url);
+    if (!user) return json(res, 401, { error: '请先登录' }, origin);
 
     if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, state(user), origin);
     if (req.method === 'POST' && url.pathname === '/api/organizations') {
@@ -175,4 +183,4 @@ const server = http.createServer(async (req, res) => {
     return json(res, error.status || 500, { error: error.message || '服务器错误' }, origin);
   }
 });
-server.listen(port, host, () => console.log(`FieldKit Team API: http://${host}:${port} (CORS: ${allowedOrigin})`));
+server.listen(port, host, () => console.log(`FieldKit Team API: http://${host}:${port} (CORS: ${allowedOrigins.join(',')})`));

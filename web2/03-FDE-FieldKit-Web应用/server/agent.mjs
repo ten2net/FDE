@@ -165,7 +165,7 @@ function recoverOnBoot() {
 }
 const BOOT_RECOVERED = recoverOnBoot();
 
-export function createAgentRoutes({ industries, projects, json, origin }) {
+export function createAgentRoutes({ industries, projects, json, allowedOrigins }) {
   const jobs = new Map();
   const streams = new Map();
   const queue = loadQueue();
@@ -462,6 +462,8 @@ export function createAgentRoutes({ industries, projects, json, origin }) {
   }
 
   function route(req, res, url, user) {
+    const reqOrigin = req.headers.origin;
+    const origin = reqOrigin && allowedOrigins.includes(reqOrigin) ? reqOrigin : (allowedOrigins[0] || '');
     const send = (status, body) => json(res, status, body, origin);
 
     // 健康检查
