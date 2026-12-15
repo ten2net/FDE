@@ -1,8 +1,10 @@
 # FieldKit Agent API（方案 A 后端）本地/服务器运行方式
 # 用法：
-#   1) 复制 .env.example 为 .env 并填写 CODEBUDDY_API_KEY / FIELDKIT_ORIGIN
+#   1) 复制 .env.example 为 .env，填写 CODEBUDDY_API_KEY / CODEBUDDY_MODEL /
+#      FIELDKIT_ORIGIN / CLOUDFLARE_TUNNEL_TOKEN（Tunnel 公网暴露时必填）
 #   2) docker compose up -d --build
 #   3) curl http://127.0.0.1:4175/api/healthz  （应返回 {"ok":true,...}）
+#   4) Cloudflare Tunnel 页面确认连接状态 HEALTHY，再访问 https://fieldkit-api.luckybrother.cc/api/agent/health
 services:
   agent-api:
     build:
@@ -36,3 +38,14 @@ services:
       resources:
         limits:
           memory: 2G
+
+  # Cloudflare Tunnel：把内网 Agent API 安全暴露到公网（无需公网 IP / 入站端口）
+  # 前置：域名已托管在 Cloudflare；在 Zero Trust → Networks → Tunnels 创建 tunnel 并复制 token
+  # Tunnel 的 Public Hostname 指向：HTTP  agent-api:4175
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: fieldkit-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - agent-api
