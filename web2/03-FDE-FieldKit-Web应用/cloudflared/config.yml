@@ -1,0 +1,16 @@
+# Cloudflare Tunnel 配置：fieldkit-api.luckybrother.cc → 本 stack 的 agent-api:4175
+# 独立隧道 fieldkit-api（id a50eee8a-4a53-4117-8ab9-ae6eadfd4438），不与 vibe-astock 等共用。
+# 凭据文件由宿主机 ~/.cloudflared/ 挂载进来，勿提交仓库。
+tunnel: a50eee8a-4a53-4117-8ab9-ae6eadfd4438
+credentials-file: /etc/cloudflared/creds.json
+# 传输协议固定 http2(TCP 443)：本机无 IPv6 默认路由时 QUIC(UDP 7844) 起不来（同 vibe-astock 实测）
+protocol: http2
+# 边缘链路抖动时快速重连，避免短时丢包把 SSE 请求扔给 530
+retries: 10
+grace-period: 30s
+ingress:
+  - hostname: fieldkit-api.luckybrother.cc
+    # network_mode: service:agent-api 共享网络命名空间，127.0.0.1 即 agent-api
+    service: http://127.0.0.1:4175
+  # 兜底：其它 hostname 一律 404
+  - service: http_status:404

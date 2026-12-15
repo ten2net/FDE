@@ -1,10 +1,10 @@
 # FieldKit Agent API（方案 A 后端）本地/服务器运行方式
 # 用法：
-#   1) 复制 .env.example 为 .env，填写 CODEBUDDY_API_KEY / CODEBUDDY_MODEL /
-#      FIELDKIT_ORIGIN / CLOUDFLARE_TUNNEL_TOKEN（Tunnel 公网暴露时必填）
+#   1) 复制 .env.example 为 .env，填写 CODEBUDDY_API_KEY / CODEBUDDY_MODEL / FIELDKIT_ORIGIN
 #   2) docker compose up -d --build
 #   3) curl http://127.0.0.1:4175/api/healthz  （应返回 {"ok":true,...}）
-#   4) Cloudflare Tunnel 页面确认连接状态 HEALTHY，再访问 https://fieldkit-api.luckybrother.cc/api/agent/health
+#   4) Cloudflare Tunnel 页面确认 fieldkit-api 状态 HEALTHY，再访问
+#      https://fieldkit-api.luckybrother.cc/api/healthz
 services:
   agent-api:
     build:
@@ -13,8 +13,9 @@ services:
     image: fieldkit-agent-api:local
     container_name: fieldkit-agent-api
     restart: unless-stopped
-    ports:
-      - "${PORT:-4175}:4175"
+    # host 网络：不依赖 docker bridge（规避地址池耗尽），4175 直接监听宿主；
+    # cloudflared 用 network_mode: service:agent-api 继承此命名空间。
+    network_mode: host
     env_file:
       - .env
     environment:
@@ -40,12 +41,22 @@ services:
           memory: 2G
 
   # Cloudflare Tunnel：把内网 Agent API 安全暴露到公网（无需公网 IP / 入站端口）
-  # 前置：域名已托管在 Cloudflare；在 Zero Trust → Networks → Tunnels 创建 tunnel 并复制 token
-  # Tunnel 的 Public Hostname 指向：HTTP  agent-api:4175
+  # 独立隧道 fieldkit-api（宿主机 ~/.cloudflared/ 凭据 + 本项目 cloudflared/config.yml）。
+  # 用 network_mode: service:agent-api 共享主容器网络命名空间，既连得上 127.0.0.1:4175，
+  # 又**不创建 bridge 网络**（规避 docker "all predefined address pools have been subnetted"）。
+  # 前置（一次性，已完成）：
+  #   1) cloudflared tunnel create fieldkit-api   # 已在 ~/.cloudflared/ 生成凭据 JSON
+  #   2) cloudflared tunnel route dns fieldkit-api fieldkit-api.luckybrother.cc
+  # 重建主容器后须一起重建本服务：docker compose up -d --force-recreate agent-api cloudflared
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.9.1
     container_name: fieldkit-tunnel
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - /root/.cloudflared/a50eee8a-4a53-4117-8ab9-ae6eadfd4438.json:/etc/cloudflared/creds.json:ro
+    network_mode: service:agent-api
     depends_on:
-      - agent-api
+      agent-api:
+        condition: service_healthy
