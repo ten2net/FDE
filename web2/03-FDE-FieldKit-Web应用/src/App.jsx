@@ -16,6 +16,7 @@ import { createLearningBackup, downloadLearningBackup, migratePracticeHistory } 
 import ScenarioStudio from './ScenarioStudio.jsx';
 import { createBlankScenario } from './scenario.js';
 import TeamView from './TeamView.jsx';
+import OntologyView from './OntologyView.jsx';
 
 const STAGES = data.stages;
 const INDS = data.industries;
@@ -112,6 +113,7 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
           <button className={view==='home'?'on':''} onClick={onHome}><Home size={15}/> 行业工作台</button>
           <button className={view==='project'?'on':''} onClick={()=>setView('project')}><BriefcaseBusiness size={15}/> 实战项目</button>
           <button className={view==='studio'?'on':''} onClick={()=>setView('studio')}><FilePlus2 size={15}/> 场景工作室</button>
+          <button className={view==='ontology'?'on':''} onClick={()=>setView('ontology')}><Network size={15}/> 本体建模</button>
           <button className={view==='team'?'on':''} onClick={()=>setView('team')}><Users size={15}/> 团队协作</button>
           <button className={view==='practice'?'on':''} onClick={()=>setView('practice')}><GraduationCap size={15}/> 模拟演练</button>
           <button className={view==='progress'?'on':''} onClick={()=>setView('progress')}><Trophy size={15}/> 学习进度</button>
@@ -132,7 +134,7 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
 
 // 手机端顶部栏：品牌 + 当前标题 + 搜索 + 主题切换
 function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
-  const titles = { home:'行业工作台', wb:'行业工作台', project:'实战项目', studio:'场景工作室', team:'团队协作', practice:'模拟演练', progress:'学习进度' };
+  const titles = { home:'行业工作台', wb:'行业工作台', project:'实战项目', studio:'场景工作室', ontology:'本体建模', team:'团队协作', practice:'模拟演练', progress:'学习进度' };
   return (
     <header className="mobile-header">
       <button className="brand" onClick={onHome} aria-label="返回首页">
@@ -148,7 +150,7 @@ function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
 }
 
 // 手机端底部导航：工作台 / 演练 / 进度 / Agent
-function BottomNav({ view, onHome, onProject, onStudio, onTeam, onPractice, onProgress, onAgent }) {
+function BottomNav({ view, onHome, onProject, onStudio, onOntology, onTeam, onPractice, onProgress, onAgent }) {
   return (
     <nav className="bottom-nav">
       <button className={view==='home'||view==='wb'?'on':''} onClick={onHome}>
@@ -159,6 +161,9 @@ function BottomNav({ view, onHome, onProject, onStudio, onTeam, onPractice, onPr
       </button>
       <button className={view==='studio'?'on':''} onClick={onStudio}>
         <FilePlus2 size={20}/><span>创作</span>
+      </button>
+      <button className={view==='ontology'?'on':''} onClick={onOntology}>
+        <Network size={20}/><span>本体</span>
       </button>
       <button className={view==='team'?'on':''} onClick={onTeam}>
         <Users size={20}/><span>团队</span>
@@ -783,6 +788,7 @@ export default function App() {
     if (h === 'practice') return { view:'practice', id:null };
     if (h === 'project') return { view:'project', id:null };
     if (h === 'studio') return { view:'studio', id:null };
+    if (h === 'ontology') return { view:'ontology', id:null };
     if (h === 'team') return { view:'team', id:null };
     if (h === 'progress') return { view:'progress', id:null };
     return { view:'home', id:null };
@@ -838,6 +844,7 @@ export default function App() {
         onProject={id=>{setIndId(id);if(!project)setProject(createProject(INDS.find(i=>i.id===id),STAGES));setView('project');}}/>}
       {view==='project' && <ProjectView industries={INDS} stages={STAGES} project={project} setProject={setProject} onBack={goHome}/>}
       {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} onBack={goHome}/>}
+      {view==='ontology' && <OntologyView onBack={goHome}/>}
       {view==='team' && <TeamView token={teamToken} setToken={setTeamToken} localProject={project} onBack={goHome}/>}
       {view==='practice' && <PracticeView onBack={goHome} initialIndustry={indId} history={history} setHistory={setHistory} review={review} setReview={setReview}/>}
       {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history} review={review} project={project}/>}
@@ -856,6 +863,7 @@ export default function App() {
             onHome={goHome}
             onProject={()=>setView('project')}
             onStudio={()=>setView('studio')}
+            onOntology={()=>setView('ontology')}
             onTeam={()=>setView('team')}
             onPractice={()=>setView('practice')}
             onProgress={()=>setView('progress')}

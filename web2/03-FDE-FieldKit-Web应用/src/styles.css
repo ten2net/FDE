@@ -542,3 +542,78 @@ main{min-height:calc(100vh - 64px)}
   .agent-fab span{display:none}
   .agent-fab{padding:12px;border-radius:50%}
 }
+
+/* ===== 本体建模范例 ===== */
+.onto-head{padding:8px 0 22px}
+.onto-head h1{font-size:30px;margin:14px 0 8px;letter-spacing:-.5px}
+.onto-head p{color:var(--muted);font-size:14px;max-width:760px;line-height:1.7;margin:0}
+.onto-constraint-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.onto-constraint-chips span{font-size:11.5px;color:var(--amber);background:rgba(180,83,9,.08);border:1px solid rgba(180,83,9,.22);padding:4px 10px;border-radius:999px}
+.onto-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.onto-scenes{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;position:sticky;top:18px}
+.onto-scenes-title{font-size:13px;font-weight:700;color:var(--ink);padding:2px 4px 12px}
+.onto-scenes-title small{font-weight:400;color:var(--dim)}
+.onto-scene{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:8px;cursor:pointer;color:var(--ink);transition:.15s}
+.onto-scene:hover{border-color:var(--brand)}
+.onto-scene.active{background:var(--brand-soft);border-color:var(--brand);box-shadow:0 2px 10px rgba(59,111,245,.12)}
+.onto-scene-stage{display:inline-block;font-size:10.5px;font-weight:700;color:var(--brand);margin-bottom:6px}
+.onto-scene-title{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
+.onto-scene-q{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
+.onto-scenes-note{display:flex;gap:6px;font-size:11px;color:var(--dim);line-height:1.6;padding:8px 4px 2px}
+.onto-scenes-note svg{flex:none;margin-top:2px}
+.onto-detail{min-width:0}
+.onto-detail-head{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.onto-detail-head h2{font-size:18px;margin:0 0 4px}
+.onto-detail-head span{font-size:12px;color:var(--muted)}
+.onto-graph{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:13px 16px;margin-bottom:14px}
+.onto-graph-title{font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:8px}
+.onto-graph-lines{display:flex;flex-wrap:wrap;gap:8px}
+.onto-graph-line{font-size:12px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.onto-groups{display:flex;flex-direction:column;gap:14px}
+.onto-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.onto-group-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.onto-group-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff}
+.tone-brand .onto-group-icon{background:var(--brand)}.tone-cyan .onto-group-icon{background:var(--cyan)}
+.tone-amber .onto-group-icon{background:var(--amber)}.tone-green .onto-group-icon{background:var(--green)}
+.onto-group-head b{font-size:14px}.onto-group-head small{display:block;font-size:11px;color:var(--muted)}
+.onto-group-count{margin-left:auto;font-size:11px;color:var(--dim);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.onto-group-items{padding:10px 14px}
+.onto-item{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.onto-item:last-child{margin-bottom:0}
+.onto-item-head{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;padding:11px 12px;cursor:pointer;color:var(--ink)}
+.onto-item-head:hover{background:var(--surface2)}
+.onto-item-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--surface2);color:var(--brand)}
+.onto-item.tone-cyan .onto-item-icon{color:var(--cyan)}.onto-item.tone-amber .onto-item-icon{color:var(--amber)}.onto-item.tone-green .onto-item-icon{color:var(--green)}
+.onto-item-name{font-size:13px;font-weight:700;white-space:nowrap}
+.onto-item-brief{font-size:11.5px;color:var(--muted);flex:1;line-height:1.4}
+.onto-item-chevron{font-size:16px;color:var(--dim);width:18px;text-align:center;flex:none}
+.onto-item-detail{padding:4px 14px 14px 43px}
+.onto-detail-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.onto-detail-row:first-child{border-top:0}
+.onto-detail-label{font-size:11.5px;font-weight:700;color:var(--brand)}
+.onto-detail-text{font-size:12.5px;color:var(--ink);line-height:1.7}
+.onto-checklist{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:20px}
+.onto-checklist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.onto-checklist-head h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
+.onto-progress-text{font-size:12px;color:var(--brand);font-weight:700}
+.onto-progress{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.onto-progress div{height:100%;background:linear-gradient(90deg,var(--brand),var(--cyan));transition:width .25s}
+.onto-checklist-items{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.onto-check{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.onto-check.on{background:var(--brand-soft);border-color:var(--brand)}
+.onto-check input{position:absolute;opacity:0;width:0;height:0}
+.onto-check-box{width:17px;height:17px;border:1.5px solid var(--dim);border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.onto-check.on .onto-check-box{background:var(--brand);border-color:var(--brand);color:#fff}
+.onto-check-body{display:block}
+.onto-check-text{display:block;font-size:12.5px;line-height:1.5}
+.onto-check-hint{display:block;font-size:11px;color:var(--dim);margin-top:3px;line-height:1.4}
+.onto-source-note{font-size:11px;color:var(--dim);margin-top:16px;line-height:1.6}
+@media(max-width:900px){
+  .onto-layout{grid-template-columns:1fr}
+  .onto-scenes{position:static}
+  .onto-head h1{font-size:23px}
+  .onto-checklist-items{grid-template-columns:1fr}
+  .onto-item-brief{display:none}
+  .onto-detail-row{grid-template-columns:1fr;gap:3px}
+  .onto-item-detail{padding-left:12px}
+}
