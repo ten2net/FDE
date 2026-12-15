@@ -9,7 +9,7 @@ import {
   Landmark, Truck, Moon, Sun, BriefcaseBusiness, FilePlus2, Users, Network,
 } from 'lucide-react';
 import data from './data/industries.json';
-import { askAgent, askAgentJob, submitApproval, cancelJob, artifactUrl, STAGE_LABEL } from './agent.js';
+import { askAgent, askAgentJob, submitApproval, cancelJob, artifactUrl, getAgentMode, setAgentMode, isRemoteConfigured, STAGE_LABEL } from './agent.js';
 import ProjectView from './ProjectView.jsx';
 import { evaluatePractice, createProject } from './project.js';
 import { createLearningBackup, downloadLearningBackup, migratePracticeHistory } from './learning.js';
@@ -432,7 +432,14 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
   const bodyRef = useRef(null);
   const curIndRef = useRef(defaultIndustry);
   const msgIdRef = useRef(0);
-  const remoteOn = !!(import.meta.env.VITE_AGENT_API_URL || import.meta.env.VITE_AGENT_API_BASE);
+  const [mode, setMode] = useState(getAgentMode); // 'local' 静态话术（默认）| 'remote' 实时 Agent
+  const remoteConfigured = isRemoteConfigured();
+  const remoteOn = mode === 'remote' && remoteConfigured;
+
+  function switchMode(next) {
+    setAgentMode(next);
+    setMode(next);
+  }
 
   useEffect(()=>{ curIndRef.current = defaultIndustry; },[defaultIndustry]);
   useEffect(()=>{
@@ -498,7 +505,7 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
     setMsgs(m=>[...m, {role:'user', text:qText, stage:faq?.stage, roleName:role?.name}]);
     setTyping(true);
     try {
-      const ans = await askAgent({ faq: faqObj, industry:ind });
+      const ans = await askAgent({ faq: faqObj, industry:ind, mode });
       setTyping(false);
       setMsgs(m=>[...m, {role:'agent', html:mdToHtml(ans)}]);
     } catch(e) {
@@ -518,7 +525,16 @@ function AgentPanel({ open, setOpen, askRef, defaultIndustry }) {
           <div><b>FDE Agent</b><small>专家知识应答 · 离线可用</small></div></div>
         <button className="iconbtn" onClick={()=>setOpen(false)}><PanelRightClose size={18}/></button>
       </div>
-      <div className="agent-tip"><Lightbulb size={13}/> 点击任意问题的"让 FDE Agent 回答"，可获得结构化应答话术</div>
+      <div className="agent-mode-switch" role="group" aria-label="应答模式">
+        <button className={mode==='local'?'active':''} onClick={()=>switchMode('local')}
+                title="预置逐题话术，完全离线、瞬时返回">静态话术</button>
+        <button className={mode==='remote'?'active':''} onClick={()=>switchMode('remote')}
+                disabled={!remoteConfigured}
+                title={remoteConfigured?'实时调用 CodeBuddy Agent（流式/查资料/审批/产物）':'未配置后端，请在部署时设置 VITE_AGENT_API_BASE'}>实时 Agent{!remoteConfigured?'（未配置）':''}</button>
+      </div>
+      <div className="agent-tip"><Lightbulb size={13}/> {mode==='local'
+        ? '当前为静态话术：按预置的逐题规范话术作答，离线可用。'
+        : '当前为实时 Agent：流式生成，可查资料、生成文档并经人工批准后执行。'}</div>
       <div className="agent-body" ref={bodyRef}>
         {msgs.length===0 && <div className="agent-empty">
           <span><Sparkles size={26}/></span>

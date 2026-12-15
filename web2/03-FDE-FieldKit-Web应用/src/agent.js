@@ -338,9 +338,24 @@ function pollFallback(jobId, token, onEvent, onStatus, resolve, reject) {
   tick();
 }
 
-export async function askAgent({ faq, industry, history = [] }) {
-  // 配置了远程 Agent 时优先走任务协议（SSE）；不可用则回退本地 FDE 规范应答。
-  if (import.meta.env?.VITE_AGENT_API_URL || import.meta.env?.VITE_AGENT_API_BASE) {
+// —— 应答模式：默认静态（本地手写话术表，完全离线）；用户可切到实时 Agent ——
+const MODE_KEY = 'fdekit_agent_mode'; // 'local' | 'remote'
+
+export function getAgentMode() {
+  try { return localStorage.getItem(MODE_KEY) === 'remote' ? 'remote' : 'local'; }
+  catch { return 'local'; }
+}
+export function setAgentMode(mode) {
+  try { localStorage.setItem(MODE_KEY, mode === 'remote' ? 'remote' : 'local'); } catch {}
+}
+// 是否配置了可用的远程后端（决定"实时 Agent"选项能否启用）
+export function isRemoteConfigured() {
+  return !!(import.meta.env?.VITE_AGENT_API_URL || import.meta.env?.VITE_AGENT_API_BASE);
+}
+
+export async function askAgent({ faq, industry, history = [], mode } = {}) {
+  const useRemote = (mode || getAgentMode()) === 'remote' && isRemoteConfigured();
+  if (useRemote) {
     try {
       const { answer } = await askAgentJob({ faq, industry });
       return answer;
