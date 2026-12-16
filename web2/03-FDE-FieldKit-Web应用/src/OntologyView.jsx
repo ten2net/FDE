@@ -93,6 +93,14 @@ export default function OntologyView({ onBack, initialIndustryId }) {
     try { localStorage.setItem(CHECK_KEY, JSON.stringify(checked)); } catch {}
   }, [checked]);
   useEffect(() => { setOpenId(null); }, [scenarioIdx, industryId]);
+  // 从行业工作台切换行业后再次进入本页时，prop 变化需同步到 state（组件可能被复用）
+  useEffect(() => {
+    if (initialIndustryId && ONTOLOGY_EXAMPLES.some(x => x.industryId === initialIndustryId)
+        && initialIndustryId !== industryId) {
+      setIndustryId(initialIndustryId);
+      setScenarioIdx(0);
+    }
+  }, [initialIndustryId]);
 
   const switchIndustry = id => { setIndustryId(id); setScenarioIdx(0); };
   const scene = ex.scenarios[scenarioIdx] || ex.scenarios[0];
@@ -119,7 +127,7 @@ export default function OntologyView({ onBack, initialIndustryId }) {
 
       <div className="onto-layout">
         <aside className="onto-scenes">
-          <div className="onto-scenes-title">选择业务场景 <small>（{ex.scenarios.length} 个）</small></div>
+          <div className="onto-scenes-title">选择业务场景 <small>（{ex.name} · {ex.scenarios.length} 个）</small></div>
           {ex.scenarios.map((s, i) => (
             <button className={`onto-scene${i === scenarioIdx ? ' active' : ''}`} key={s.faqId} onClick={() => setScenarioIdx(i)}>
               <span className="onto-scene-stage">{s.stage} {STAGE_LABEL[s.stage]}</span>
@@ -161,7 +169,7 @@ export default function OntologyView({ onBack, initialIndustryId }) {
 
       <Checklist checked={checked} setChecked={setChecked}/>
       <div className="onto-source-note">
-        内容依据：docs/13-读懂Ontology系列（本体定义、8 种翻车方式）、docs/10-Ontology语义层、docs/14-Palantir Ontology 官方文档；场景取自本应用证券投资行业数据。
+        内容依据：docs/13-读懂Ontology系列（本体定义、8 种翻车方式）、docs/10-Ontology语义层、docs/14-Palantir Ontology 官方文档；场景取自本应用 {ex.name} 行业数据。
       </div>
     </div>
   );
