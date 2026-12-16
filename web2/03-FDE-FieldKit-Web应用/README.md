@@ -99,6 +99,19 @@ fde-toolbox/
 
 生成任务对任务目录内的 `.fieldkit.json` / `.workbench.json` / `.md` 写入直通放行（有次数上限），普通问答任务仍走人工审批，不受影响。工作台配置目录与场景包目录一样需可写：首次部署若由 root 创建，先执行 `chown -R 1000:1000 data/workbench-packs data/scenario-packs`。
 
+### Web 及时看到 + 自动入库
+
+- **Web 及时看到**：后端 `GET /api/scenario-packs` 每次请求都实时扫描挂载目录；前端每 20 秒轮询一次（页面可见时），因此新生成的场景包无需手动刷新，≤20 秒自动出现在「可加载案例包」列表。生成向导在落盘后还会即时刷新一次。
+- **自动入库（cron）**：宿主 root crontab 每 2 分钟运行 `scripts/auto-commit-packs.sh`，检测 `data/scenario-packs/*.fieldkit.json`、`data/workbench-packs/*.workbench.json` 与 `src/data/industries.json` 的变更，先跑 `npm run gen:industries` 重新生成工作台数据，再 `git add/commit/push origin main`。push 成功后触发 Vercel/Pages 重新部署，线上页面带上新数据。
+  - 脚本用 `flock -n /tmp/fde-pack-git.lock` 防并发；只提交合法产物（排除 README 等说明文件）；commit 成功但 push 失败时保留本地提交，下次靠「补推本地领先提交」恢复。
+  - 日志：`/var/log/fde-pack-autocommit.log`。
+  - 部署时配置（root，一次性）：
+    ```bash
+    (crontab -l 2>/dev/null; echo '*/2 * * * * bash /data/wangf/fde_ws/FDE/web2/03-FDE-FieldKit-Web应用/scripts/auto-commit-packs.sh >> /var/log/fde-pack-autocommit.log 2>&1') | crontab -
+    ```
+  - 手动验证：`bash scripts/auto-commit-packs.sh`（无新产物时幂等退出）；`crontab -l` 查看任务。
+- **注意**：cron 必须 root 运行（仓库根属 root、凭据在 `/root/.ssh`）。`docs/16` 的 Markdown 正文不自动提交，人工补正文流程仍走下方 `publish-scenario-packs.sh`。
+
 **发布到线上知识库（宿主侧完成，后端不碰 git）**：容器内无 git 凭据，向导生成只让 FieldKit 场景即时生效；要让 GitHub Pages 上的 Dashboard 也更新，按以下步骤：
 
 1. 在场景工作室试演复核生成的案例包；
