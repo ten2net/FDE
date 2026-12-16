@@ -10,6 +10,10 @@
 #   - 不提交 docs/16 的 Markdown 正文（那是人工补正文流程，走 publish-scenario-packs.sh）。
 set -euo pipefail
 
+# cron 的默认 PATH 很精简（通常只有 /usr/bin:/bin），找不到 nvm 安装的 node/npm。
+# 这里显式补全 PATH，保证 cron 与手动运行行为一致（npm 在 /root/n/bin）。
+export PATH="/root/n/bin:$PATH"
+
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "$APP_DIR/../.." && pwd)"
 SCEN_DIR="$APP_DIR/data/scenario-packs"
