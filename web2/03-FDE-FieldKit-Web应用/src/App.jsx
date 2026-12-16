@@ -20,6 +20,9 @@ import OntologyView from './OntologyView.jsx';
 
 const STAGES = data.stages;
 const INDS = data.industries;
+// 统计数字全部从数据动态计算，避免新增行业后硬编码过时（原先 10 行业 / 970 问题）。
+const TOTAL_INDS = INDS.length;
+const TOTAL_FAQS = INDS.reduce((s,i)=>s+(i.faqCount||0),0);
 const STAGE_COLOR = {
   S1:'#2563eb', S2:'#7c3aed', S3:'#0891b2', S4:'#059669', S5:'#d97706',
   S6:'#dc2626', S7:'#db2777', S8:'#65a30d', S9:'#4f46e5',
@@ -126,7 +129,7 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
         </nav>
         <div className="topactions">
           <button className="searchbtn" onClick={()=>setGlobalOpen(true)}>
-            <Search size={15}/><span>全局检索 970+ 问题</span><kbd>⌘K</kbd>
+            <Search size={15}/><span>全局检索 {TOTAL_FAQS}+ 问题</span><kbd>⌘K</kbd>
           </button>
           <button className="agent-topbtn" onClick={onOpenAgent}><Bot size={15}/> 问 Agent</button>
           <button className="theme-btn" onClick={onToggleTheme} aria-label="切换主题">
@@ -192,10 +195,10 @@ function HomeView({ onPick, stats }) {
       <section className="hero">
         <div className="hero-badge"><Sparkles size={13}/> 国际化 FDE 实战平台 · V0.5</div>
         <h1>从一个问题开始，<br/><span>掌握一门行业的 AI 落地。</span></h1>
-        <p>覆盖 <b>10 个行业</b>、<b>{stats.roles} 个驻场岗位</b>、<b>{stats.faqs} 条</b>干系人高频追问。
+        <p>覆盖 <b>{TOTAL_INDS} 个行业</b>、<b>{stats.roles} 个驻场岗位</b>、<b>{stats.faqs} 条</b>干系人高频追问。
            选行业 → 看问题 → 问 Agent → 进演练，把 FDE 的沟通与判断力练成肌肉记忆。</p>
         <div className="hero-stats">
-          <div><b>10</b><span>行业场景</span></div>
+          <div><b>{TOTAL_INDS}</b><span>行业场景</span></div>
           <div><b>{stats.roles}</b><span>干系人岗位</span></div>
           <div><b>{stats.faqs}</b><span>实战问题</span></div>
           <div><b>9</b><span>落地阶段</span></div>
@@ -767,7 +770,7 @@ function GlobalSearch({ onClose, onJump }) {
     <div className="modal-mask" onClick={onClose}>
       <div className="modal" onClick={e=>e.stopPropagation()}>
         <div className="modal-input"><Search size={18}/>
-          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)} placeholder="全局检索 970+ 个干系人问题…"/>
+          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)} placeholder={`全局检索 ${TOTAL_FAQS}+ 个干系人问题…`}/>
           <kbd onClick={onClose}>ESC</kbd></div>
         <div className="modal-results">
           {!q.trim() && <div className="modal-hint">输入关键词，如"红线""本体建模""越权""ROI"…</div>}
