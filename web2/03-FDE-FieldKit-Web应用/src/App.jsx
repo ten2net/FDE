@@ -25,11 +25,17 @@ const STAGE_COLOR = {
   S6:'#dc2626', S7:'#db2777', S8:'#65a30d', S9:'#4f46e5',
 };
 const IND_ICON = { securities:TrendingUp, defense:Shield, newenergy:BatteryCharging, biopharma:Dna, discrete:Cog,
-  retail:ShoppingCart, energy:Zap, healthcare:HeartPulse, government:Landmark, logistics:Truck };
+  retail:ShoppingCart, energy:Zap, healthcare:HeartPulse, government:Landmark, logistics:Truck,
+  'higher-education':GraduationCap, 'real-estate':Building2 };
 const IndIcon = ({ id, size=22 }) => { const C = IND_ICON[id] || Layers3; return <C size={size}/>; };
 const IND_COLOR = { securities:'#0ea5e9', defense:'#475569', newenergy:'#16a34a', biopharma:'#7c3aed',
   discrete:'#d97706', retail:'#ec4899', energy:'#eab308', healthcare:'#14b8a6',
-  government:'#2563eb', logistics:'#f97316' };
+  government:'#2563eb', logistics:'#f97316',
+  'higher-education':'#8b5cf6', 'real-estate':'#0891b2' };
+// 兜底色：任何未映射行业（含 AI 向导新生成行业）都用一个在浅/深主题下都可辨的主色，
+// 避免 --accent 缺失时 .org-root 背景透明 + 白字导致「白底白字」看不清。
+const DEFAULT_ACCENT = '#2563eb';
+const accentOf = (id) => IND_COLOR[id] || DEFAULT_ACCENT;
 
 // ---------- 响应式 / 主题 ----------
 function useMediaQuery(query) {
@@ -203,9 +209,9 @@ function HomeView({ onPick, stats }) {
       <div className="ind-grid">
         {INDS.map(ind => (
           <button key={ind.id} className="ind-card" onClick={()=>onPick(ind.id)}
-                  style={{'--accent': IND_COLOR[ind.id]}}>
+                  style={{'--accent': accentOf(ind.id)}}>
             <div className="ind-top">
-              <span className="ind-icon" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={28}/></span>
+              <span className="ind-icon" style={{color:accentOf(ind.id)}}><IndIcon id={ind.id} size={28}/></span>
               <span className="ind-code">案例 {ind.code}</span>
             </div>
             <h3>{ind.name}</h3>
@@ -245,7 +251,7 @@ function HomeView({ onPick, stats }) {
 
 // ---------- 组织结构图导航（一级=部门，二级=岗位，点击岗位定位问题） ----------
 function OrgChart({ ind, dept, focusRole, onDept, onRole }) {
-  const accent = IND_COLOR[ind.id];
+  const accent = accentOf(ind.id);
   return (
     <section className="org-chart" style={{'--accent':accent}}>
       <div className="org-head">
@@ -335,9 +341,9 @@ function Workbench({ ind, onBack, onAsk, saved, toggleSave, visited, markVisited
     <div className="page workbench">
       <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回行业选择</button>
 
-      <section className="wb-hero" style={{'--accent': IND_COLOR[ind.id]}}>
+      <section className="wb-hero" style={{'--accent': accentOf(ind.id)}}>
         <div className="wb-hero-top">
-          <span className="wb-ico" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={36}/></span>
+          <span className="wb-ico" style={{color:accentOf(ind.id)}}><IndIcon id={ind.id} size={36}/></span>
           <div>
             <div className="wb-kicker">案例 {ind.code} · {ind.modeShort}</div>
             <h1>{ind.name}</h1>
@@ -649,7 +655,7 @@ function PracticeView({ onBack, initialIndustry, history, setHistory, review, se
 
       {cur && <div className="prac-stage">
         <div className="who">
-          <span className="who-avatar" style={{color:IND_COLOR[ind.id]}}><IndIcon id={ind.id} size={22}/></span>
+          <span className="who-avatar" style={{color:accentOf(ind.id)}}><IndIcon id={ind.id} size={22}/></span>
           <div><b>{cur.role}</b><small>{cur.dept} · {ind.name}</small></div>
           <span className="stage-badge" style={{background:STAGE_COLOR[cur.stage]}}>{cur.stage} {STAGE_LABEL[cur.stage]}</span>
         </div>
@@ -722,7 +728,7 @@ function ProgressView({ onBack, saved, visited, setSaved, history, review, proje
       <div className="prog-sec"><h3>已探索行业</h3>
         <div className="visited-grid">{visited.length?visited.map(id=>{
           const ind=INDS.find(i=>i.id===id); if(!ind) return null;
-          return <div key={id} className="visited-item"><span style={{color:IND_COLOR[id]}}><IndIcon id={id} size={18}/></span><b>{ind.name}</b></div>;
+          return <div key={id} className="visited-item"><span style={{color:accentOf(id)}}><IndIcon id={id} size={18}/></span><b>{ind.name}</b></div>;
         }):<p className="muted">还没有浏览记录，去行业工作台开始探索吧。</p>}</div></div>
       <div className="prog-sec"><h3>收藏的问题（{strongSaved.length}）</h3>
         {strongSaved.length===0?<p className="muted">在工作台点击书签图标即可收藏高频问题。</p>:
