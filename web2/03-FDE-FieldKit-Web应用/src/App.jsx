@@ -809,9 +809,17 @@ export default function App() {
   const [project, setProject] = usePersist('project', null);
   const [scenarioPack, setScenarioPack] = usePersist('scenario', createBlankScenario());
   // 后端自动加载的案例包（.data/scenario-packs/*.fieldkit.json）
+  // 后端每次请求都实时扫描挂载目录；这里定时轮询兜底，让 AI 向导生成的新包 ≤20s 自动出现，
+  // 无需手动刷新。生成向导在 pack.persisted 后还会调用 onRefresh 即时刷新一次。
   const [availablePacks, setAvailablePacks] = useState([]);
-  const refreshPacks = () => fetchScenarioPacks().then(setAvailablePacks);
-  useEffect(() => { refreshPacks(); }, []);
+  const refreshPacks = useCallback(() => fetchScenarioPacks().then(setAvailablePacks), []);
+  useEffect(() => {
+    refreshPacks();
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshPacks();
+    }, 20000);
+    return () => clearInterval(timer);
+  }, [refreshPacks]);
   const [teamToken, setTeamToken] = usePersist('team_token', null);
   const [globalOpen, setGlobalOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
