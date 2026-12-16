@@ -110,13 +110,13 @@ function mdToHtml(md) {
 }
 
 // ---------- 顶部导航 ----------
-function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent, theme, onToggleTheme }) {
+function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, theme, onToggleTheme }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
         <button className="brand" onClick={onHome}>
           <span className="brand-mark"><BrainCircuit size={20}/></span>
-          <span className="brand-text">FDE <b>FieldKit</b><em>前台作战工具箱</em></span>
+          <span className="brand-text">FDE <b>FieldKit</b></span>
         </button>
         <nav className="topnav">
           <button className={view==='home'?'on':''} onClick={onHome}><Home size={15}/> 行业工作台</button>
@@ -131,7 +131,6 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, onOpenAgent,
           <button className="searchbtn" onClick={()=>setGlobalOpen(true)}>
             <Search size={15}/><span>全局检索 {TOTAL_FAQS}+ 问题</span><kbd>⌘K</kbd>
           </button>
-          <button className="agent-topbtn" onClick={onOpenAgent}><Bot size={15}/> 问 Agent</button>
           <button className="theme-btn" onClick={onToggleTheme} aria-label="切换主题">
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
           </button>
@@ -893,7 +892,7 @@ export default function App() {
       ) : (
         <>
           <TopBar view={view} setView={setView} onHome={goHome}
-                  globalOpen={globalOpen} setGlobalOpen={setGlobalOpen} onOpenAgent={()=>setAgentOpen(true)}
+                  globalOpen={globalOpen} setGlobalOpen={setGlobalOpen}
                   theme={theme} onToggleTheme={toggleTheme}/>
           <main>{content}</main>
         </>
