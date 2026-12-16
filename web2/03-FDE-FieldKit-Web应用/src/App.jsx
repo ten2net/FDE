@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  LayoutDashboard, Building2, Shield, Target, Search, Bookmark, BookmarkCheck,
+  LayoutDashboard, Building2, Shield, Target, Search, BookOpen, Bookmark, BookmarkCheck,
   Bot, Send, Sparkles, ChevronRight, ChevronDown, X, Menu, Compass, GraduationCap,
   Play, RotateCcw, CheckCircle2, Circle, Download, Command, Filter, Layers3,
   MessageSquareText, ArrowLeft, ExternalLink, Copy, Check, Trophy, Flame,
@@ -131,6 +131,10 @@ function TopBar({ view, setView, onHome, globalOpen, setGlobalOpen, theme, onTog
           <button className="searchbtn" onClick={()=>setGlobalOpen(true)}>
             <Search size={15}/><span>全局检索 {TOTAL_FAQS}+ 问题</span><kbd>⌘K</kbd>
           </button>
+          <a className="theme-btn topbar-ext" href="https://fde.luckybrother.cc" target="_blank" rel="noreferrer"
+             aria-label="打开 FDE 知识库" title="FDE 知识库 · 学习资料与面试题库">
+            <BookOpen size={16}/>
+          </a>
           <button className="theme-btn" onClick={onToggleTheme} aria-label="切换主题">
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
           </button>
@@ -149,6 +153,8 @@ function MobileHeader({ view, onHome, onSearch, theme, onToggleTheme }) {
         <span className="brand-mark"><BrainCircuit size={18}/></span>
       </button>
       <div className="mh-title"><b>FDE FieldKit</b><small>{titles[view] || '前台作战工具箱'}</small></div>
+      <a className="mh-btn" href="https://fde.luckybrother.cc" target="_blank" rel="noreferrer"
+         aria-label="打开 FDE 知识库" title="FDE 知识库"><BookOpen size={17}/></a>
       <button className="mh-btn" onClick={onSearch} aria-label="搜索"><Search size={17}/></button>
       <button className={'mh-btn ' + (theme==='dark'?'on':'')} onClick={onToggleTheme} aria-label="切换主题">
         {theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}

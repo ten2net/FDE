@@ -122,7 +122,18 @@ export function SideNav({
       </div>
 
       <div className="flex items-center justify-between border-t border-line px-4 py-3">
-        <span className="font-mono text-[10px] text-subtle">{docCount} 篇文档</span>
+        <div className="flex items-center gap-3">
+          <a
+            href="https://fieldkit.luckybrother.cc"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-[11px] font-medium text-muted transition hover:text-brand"
+            title="打开 FDE FieldKit 实战工具箱（新窗口）"
+          >
+            FieldKit 实战工具箱 <ArrowUpRight size={13} />
+          </a>
+          <span className="font-mono text-[10px] text-subtle">{docCount} 篇文档</span>
+        </div>
         <button
           type="button"
           onClick={toggleTheme}

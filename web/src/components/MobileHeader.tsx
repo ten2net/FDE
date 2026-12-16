@@ -1,4 +1,4 @@
-import { ArrowLeft, Moon, Search, Sun } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Moon, Search, Sun } from 'lucide-react'
 import type { AppTab } from '../stores/dashboardStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import { useThemeStore } from '../stores/themeStore'
@@ -39,6 +39,16 @@ export function MobileHeader({ onSearch }: { onSearch: () => void }) {
           <div className="font-mono text-[9px] tracking-[0.12em] text-subtle">FORWARD DEPLOYED ENGINEER</div>
         ) : null}
       </div>
+      <a
+        href="https://fieldkit.luckybrother.cc"
+        target="_blank"
+        rel="noreferrer"
+        className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition hover:text-brand"
+        aria-label="打开 FieldKit 实战工具箱"
+        title="FieldKit 实战工具箱"
+      >
+        <ExternalLink size={18} />
+      </a>
       <button
         type="button"
         onClick={() => {
