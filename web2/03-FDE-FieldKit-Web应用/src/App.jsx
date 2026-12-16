@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, Building2, Shield, Target, Search, Bookmark, BookmarkCheck,
   Bot, Send, Sparkles, ChevronRight, ChevronDown, X, Menu, Compass, GraduationCap,
