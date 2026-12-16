@@ -129,7 +129,7 @@ export default function OntologyView({ onBack, initialIndustryId }) {
         <aside className="onto-scenes">
           <div className="onto-scenes-title">选择业务场景 <small>（{ex.name} · {ex.scenarios.length} 个）</small></div>
           {ex.scenarios.map((s, i) => (
-            <button className={`onto-scene${i === scenarioIdx ? ' active' : ''}`} key={s.faqId} onClick={() => setScenarioIdx(i)}>
+            <button className={`onto-scene${i === scenarioIdx ? ' active' : ''}`} key={`${s.faqId}-${i}`} onClick={() => setScenarioIdx(i)}>
               <span className="onto-scene-stage">{s.stage} {STAGE_LABEL[s.stage]}</span>
               <span className="onto-scene-title">{s.title}</span>
               <span className="onto-scene-q">{s.question}</span>

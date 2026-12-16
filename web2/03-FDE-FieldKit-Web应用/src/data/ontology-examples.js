@@ -311,7 +311,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'biopharma-1847002092-S6-5', stage: 'S6', title: '医学写作草稿',
+      faqId: 'biopharma-1847002092-S6-5b', stage: 'S6', title: '医学写作草稿',
       question: 'POC 测哪几个场景？文献/方案/报告检索问答 和 医学写作草稿 都要覆盖吗？多久出结果？',
       objects: [
         { name: '写作草稿（Draft）', brief: 'CSR / 摘要等医学写作草稿。', why: '草稿对象明确「不替代医学判断」的边界。', source: '试验数据与文献。', permission: '医学写作组可见。', hitl: '对外/上报须人工签字。' },
@@ -353,7 +353,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'discrete-513847270-S6-5', stage: 'S6', title: '异常预警与根因建议',
+      faqId: 'discrete-513847270-S6-5b', stage: 'S6', title: '异常预警与根因建议',
       question: 'POC 测哪几个场景？维修知识/故障码检索 和 异常预警与根因建议 都要覆盖吗？多久出结果？',
       objects: [
         { name: '异常事件（Anomaly）', brief: '产线运行中检测到的异常。', why: '异常是独立对象，才能跟踪「预警→处置→闭环」全过程。', source: 'OPC UA 只读采集。', permission: '产线只读。', hitl: '停机建议须人工执行。' },
@@ -412,7 +412,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'retail-4049870250-S6-5', stage: 'S6', title: '营销文案草稿',
+      faqId: 'retail-4049870250-S6-5b', stage: 'S6', title: '营销文案草稿',
       question: 'POC 测哪几个场景？门店运营问答（活动/库存/价格） 和 营销文案草稿 都要覆盖吗？多久出结果？',
       objects: [
         { name: '营销文案（Copy）', brief: '对外内容草稿，含合规检查状态。', why: '草稿对象明确「不自动发布」，且带广告法检查属性。', source: '活动信息 + 模型。', permission: '市场部可见。', hitl: '法务/合规审核后发布。' },
@@ -488,7 +488,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'energy-796812143-S6-5', stage: 'S6', title: '异常处置预案推荐',
+      faqId: 'energy-796812143-S6-5b', stage: 'S6', title: '异常处置预案推荐',
       question: 'POC 测哪几个场景？巡检图像缺陷识别 和 安规/规程问答 都要覆盖吗？多久出结果？',
       objects: [
         { name: '异常事件（Incident）', brief: '电网/设备运行异常实例。', why: '异常是对象，预案是可选动作，两者分开才能评估适配性。', source: '监控系统（只读）。', permission: '调度可读。', hitl: '处置由调度决策。' },
@@ -530,7 +530,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'healthcare-547930432-S1-0', stage: 'S1', title: '病历质控',
+      faqId: 'healthcare-547930432-S1-0b', stage: 'S1', title: '病历质控',
       question: '这个项目到底谁在用、谁买单、谁审批？医务处长在这条决策链里算什么角色？',
       objects: [
         { name: '病历（Record）', brief: '脱敏后的病历实例。', why: '原始身份信息从对象中剥离，只保留诊疗相关字段，对应隐私约束。', source: 'HIS/EMR（脱敏）。', permission: '质控/医务授权。', hitl: '不进模型与日志明文 [需确认]。' },
@@ -648,7 +648,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'logistics-2731242476-S6-5', stage: 'S6', title: '异常件根因问答',
+      faqId: 'logistics-2731242476-S6-5b', stage: 'S6', title: '异常件根因问答',
       question: 'POC 测哪几个场景？单证抽取与合规审核 和 异常件根因问答 都要覆盖吗？多久出结果？',
       objects: [
         { name: '异常件（Exception）', brief: '延误/破损/错分等异常实例。', why: '异常是对象，才能跟踪根因与 SLA 影响。', source: '运营系统。', permission: '按区域授权。', hitl: '根因结论需运营确认。' },
@@ -724,7 +724,7 @@ export const ONTOLOGY_EXAMPLES = [
       ],
     },
     {
-      faqId: 'higher-education-3366442533-S1-0', stage: 'S1', title: '图书馆 / 科研文献检索与合规引用',
+      faqId: 'higher-education-3366442533-S1-0b', stage: 'S1', title: '图书馆 / 科研文献检索与合规引用',
       question: '都说要合规/安全，敏感数据不得越权访问、不得出校、不得进入模型与日志明文 这条红线在我们决策里是不是一票否决？',
       objects: [
         { name: '文献资源（Literature）', brief: '图书馆/科研文献实例。', why: '文献与引用关系分开，满足学术诚信与版权要求。', source: '图书馆系统。', permission: '校内授权。', hitl: '引用需注明出处。' },
