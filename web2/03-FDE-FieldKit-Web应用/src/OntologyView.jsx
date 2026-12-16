@@ -78,8 +78,12 @@ function Checklist({ checked, setChecked }) {
   );
 }
 
-export default function OntologyView({ onBack }) {
-  const ex = ONTOLOGY_EXAMPLES;
+export default function OntologyView({ onBack, initialIndustryId }) {
+  const [industryId, setIndustryId] = useState(
+    () => (initialIndustryId && ONTOLOGY_EXAMPLES.some(x => x.industryId === initialIndustryId))
+      ? initialIndustryId : 'securities',
+  );
+  const ex = ONTOLOGY_EXAMPLES.find(x => x.industryId === industryId) || ONTOLOGY_EXAMPLES[0];
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [openId, setOpenId] = useState(null);
   const [checked, setChecked] = useState(() => {
@@ -88,16 +92,24 @@ export default function OntologyView({ onBack }) {
   useEffect(() => {
     try { localStorage.setItem(CHECK_KEY, JSON.stringify(checked)); } catch {}
   }, [checked]);
-  useEffect(() => { setOpenId(null); }, [scenarioIdx]);
+  useEffect(() => { setOpenId(null); }, [scenarioIdx, industryId]);
 
-  const scene = ex.scenarios[scenarioIdx];
+  const switchIndustry = id => { setIndustryId(id); setScenarioIdx(0); };
+  const scene = ex.scenarios[scenarioIdx] || ex.scenarios[0];
   const totalItems = useMemo(() => GROUP_META.reduce((n, g) => n + (scene[g.key]?.length || 0), 0), [scene]);
 
   return (
     <div className="page ontology">
       <button className="backlink" onClick={onBack}><ArrowLeft size={15}/> 返回工作台</button>
       <header className="onto-head">
-        <div className="hero-badge"><Network size={13}/> 行业本体建模范例</div>
+        <div className="hero-badge"><Network size={13}/> 行业本体建模范例 · 共 {ONTOLOGY_EXAMPLES.length} 个行业</div>
+        <div className="onto-industry-tabs" role="tablist" aria-label="选择行业">
+          {ONTOLOGY_EXAMPLES.map(x => (
+            <button key={x.industryId} role="tab" aria-selected={x.industryId === industryId}
+              className={x.industryId === industryId ? 'active' : ''}
+              onClick={() => switchIndustry(x.industryId)}>{x.name}</button>
+          ))}
+        </div>
         <h1>{ex.name} · 从业务问题反推本体</h1>
         <p>{ex.intro}</p>
         <div className="onto-constraint-chips">

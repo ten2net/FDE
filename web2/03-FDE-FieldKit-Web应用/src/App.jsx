@@ -865,7 +865,7 @@ export default function App() {
         onProject={id=>{setIndId(id);if(!project)setProject(createProject(INDS.find(i=>i.id===id),STAGES));setView('project');}}/>}
       {view==='project' && <ProjectView industries={INDS} stages={STAGES} project={project} setProject={setProject} onBack={goHome}/>}
       {view==='studio' && <ScenarioStudio stages={STAGES} pack={scenarioPack} setPack={setScenarioPack} availablePacks={availablePacks} onLoadPack={setScenarioPack} onRefreshPacks={refreshPacks} onBack={goHome}/>}
-      {view==='ontology' && <OntologyView onBack={goHome}/>}
+      {view==='ontology' && <OntologyView onBack={goHome} initialIndustryId={indId}/>}
       {view==='team' && <TeamView token={teamToken} setToken={setTeamToken} localProject={project} onBack={goHome}/>}
       {view==='practice' && <PracticeView onBack={goHome} initialIndustry={indId} history={history} setHistory={setHistory} review={review} setReview={setReview}/>}
       {view==='progress' && <ProgressView onBack={goHome} saved={saved} visited={visited} setSaved={setSaved} history={history} review={review} project={project}/>}
