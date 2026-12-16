@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T23:34:47.536Z",
+  "generatedAt": "2026-12-16T07:40:57.197Z",
   "trackCount": 17,
-  "docCount": 339,
+  "docCount": 341,
   "graphNodeCount": 117,
   "tracks": [
     {
@@ -1809,7 +1809,7 @@
       "id": "track:16-fde-workflow-行业落地实战",
       "name": "16 fde-workflow 行业落地实战",
       "color": "#fb7185",
-      "docCount": 14,
+      "docCount": 16,
       "graphDocCount": 6,
       "docs": [
         {
@@ -1881,6 +1881,16 @@
           "id": "doc:docs/16-fde-workflow行业落地实战/12-房地产开发经营行业.md",
           "title": "12 房地产开发经营行业",
           "path": "docs/16-fde-workflow行业落地实战/12-房地产开发经营行业.md"
+        },
+        {
+          "id": "doc:docs/16-fde-workflow行业落地实战/13-医院行业.md",
+          "title": "13 医院行业",
+          "path": "docs/16-fde-workflow行业落地实战/13-医院行业.md"
+        },
+        {
+          "id": "doc:docs/16-fde-workflow行业落地实战/14-基建工程行业.md",
+          "title": "14 基建工程行业",
+          "path": "docs/16-fde-workflow行业落地实战/14-基建工程行业.md"
         }
       ],
       "progress": 87,
