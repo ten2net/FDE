@@ -39,6 +39,7 @@ export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
     }
     if (ev.type === 'pack.persisted') setPersisted(ev);
     if (ev.type === 'pack.invalid') setError('产物校验失败：' + (ev.errors || []).join('；'));
+    if (ev.type === 'pack.workbench.invalid') setError('工作台配置未落盘：' + (ev.errors || []).join('；') + '（场景包不受影响）');
   }
 
   async function generate() {
@@ -107,6 +108,10 @@ export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
         {loaded ? <><CheckCircle2 size={13}/> 已载入</> : <><Download size={13}/> 一键载入到编辑器</>}
       </button>}
     </div>
+    {persisted && <div className="wizard-note">
+      <b>三产物已生成：</b>{(persisted.artifacts || []).join('、') || 'preview.md'}。
+      场景包已自动加载到场景工作室；<b>行业工作台</b>需宿主运行 <code>node scripts/gen-data.mjs</code> 合并 <code>{persisted.workbenchFile || '<slug>.workbench.json'}</code> 后才会生效。
+    </div>}
     {answer && <div className="wizard-log" ref={logRef}>{answer}</div>}
     {artifacts.length > 0 && <div className="wizard-artifacts">
       {artifacts.map((a, i) => <a key={i} className="wizard-artifact" href={artifactUrl(jobId, a.name)} download>

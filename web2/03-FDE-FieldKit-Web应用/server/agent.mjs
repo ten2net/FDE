@@ -20,6 +20,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const jobsDir = path.join(root, '.data', 'agent-jobs');
 // 案例包自动加载目录：与 index.mjs 的 PACKS_DIR 保持一致（宿主 data/scenario-packs 绑定挂载到此）
 const PACKS_DIR = process.env.SCENARIO_PACKS_DIR || path.join(root, '.data', 'scenario-packs');
+const WORKBENCH_DIR = process.env.WORKBENCH_PACKS_DIR || path.join(root, '.data', 'workbench-packs');
 const MAX_PACK_WRITES = 20; // scenario-pack 任务单任务直通写入次数上限（防滥用）
 const artifactStore = createArtifactStore(jobsDir);
 const STORE_KIND = (process.env.AGENT_ARTIFACT_STORE || 'local').toLowerCase();
@@ -122,22 +123,44 @@ function buildSystemPromptForPack(industryPath) {
     `行业全称（国民经济三级分类）：${full}`,
     `行业短名：${industryPath?.l3?.shortName || industryPath?.l3?.name || '自定义行业'}`,
     `产物前缀 slug：${industryPath?.l3?.slug || 'custom-industry'}`,
-    '请直接用 Write 工具在当前目录写入两个文件，写完即止，无需等待人工批准：',
-    '1) preview.md：对齐现有 10 篇结构的 Markdown 案例包（九步固定名称、本体四件套、参考表）。',
-    '2) <slug>.fieldkit.json：schemaVersion=fieldkit-scenario/v1 的合法 JSON，九步 FAQ（S1–S9，answerPoints 非空）。',
-    '两份产物中的数字与 [需确认] 标记必须一致；所有未给数字标 [需确认]，声明为教学合成值。',
+    '请直接用 Write 工具在当前目录写入三个文件，写完即止，无需等待人工批准：',
+    '1) preview.md：对齐现有案例结构的 Markdown 案例包（九步固定名称、本体四件套、参考表）。',
+    '2) <slug>.fieldkit.json：schemaVersion=fieldkit-scenario/v1 的合法 JSON，九步 FAQ（S1–S9，answerPoints 非空），industry.id=slug。',
+    '3) <slug>.workbench.json：行业工作台配置（字段同 industries-config.mjs 的 INDUSTRIES 元素）——id=slug、code 从 13 起、name/title/mode/modeShort/constraints/scenarios/baseline/failure/nonGoals 与前两份逐字一致；constraints 与 scenarios 各给满 4 条；depts 为 [{name, roles:[[岗位名, 关注点focus],...]}]，roles 必须是二元组数组、不要写 faqs；不写 roleCount/faqCount。',
+    '三份产物中的 name/modeShort/constraints/scenarios/baseline/failure/数字/[需确认] 与 id 必须逐字一致；所有未给数字标 [需确认]，声明为教学合成值。',
   ].join('\n');
 }
 
 // 生成任务的执行 prompt（替代普通 FAQ 应答 prompt）
 function buildPackJobPrompt(industryPath) {
   const full = [industryPath?.l1?.name, industryPath?.l2?.name, industryPath?.l3?.name].filter(Boolean).join(' / ');
+  const slug = industryPath?.l3?.slug || 'custom-industry';
   return `请使用 fde-industry-pack skill，为「${full}」生成一个 FDE 行业案例包。` +
-    `在当前工作目录写入 preview.md 与 ${industryPath?.l3?.slug || 'custom-industry'}.fieldkit.json 两个文件。` +
-    '严格遵循 system prompt 中的 fde-industry-pack 规范与案例包结构，写完两个文件后简要说明即可。';
+    `在当前工作目录写入 preview.md、${slug}.fieldkit.json 与 ${slug}.workbench.json 三个文件。` +
+    '严格遵循 system prompt 中的 fde-industry-pack 规范与三产物结构，写完三个文件后简要说明即可。';
 }
 
-// 将任务目录内合法产物落盘到案例包自动加载目录（宿主绑定挂载，前端实时热加载）
+// workbench.json 轻量校验：必填键 + roles 为 [name, focus] 二元组 + id 与 fieldkit 一致
+function validateWorkbench(o, packId) {
+  const errors = [];
+  const req = ['id', 'code', 'name', 'title', 'mode', 'modeShort'];
+  for (const k of req) if (!o?.[k] || typeof o[k] !== 'string' || !o[k].trim()) errors.push(`workbench 缺字段 ${k}`);
+  if (!Array.isArray(o?.constraints) || !o.constraints.length) errors.push('workbench constraints 为空');
+  if (!Array.isArray(o?.scenarios) || !o.scenarios.length) errors.push('workbench scenarios 为空');
+  if (!Array.isArray(o?.depts) || !o.depts.length) errors.push('workbench depts 为空');
+  else o.depts.forEach((d, di) => {
+    if (!Array.isArray(d?.roles)) { errors.push(`workbench depts[${di}].roles 非数组`); return; }
+    d.roles.forEach((r, ri) => {
+      if (!Array.isArray(r) || r.length < 2 || typeof r[0] !== 'string' || typeof r[1] !== 'string') {
+        errors.push(`workbench depts[${di}].roles[${ri}] 非 [name, focus] 二元组`);
+      }
+    });
+  });
+  if (packId && o?.id && o.id !== packId) errors.push(`workbench id 与 fieldkit 不一致：${o.id} != ${packId}`);
+  return errors;
+}
+
+// 将任务目录内合法产物落盘到挂载目录（宿主绑定挂载，前端实时热加载 / 宿主合并工作台）
 function persistScenarioPack(job, pushEvent) {
   try {
     fs.mkdirSync(PACKS_DIR, { recursive: true });
@@ -154,7 +177,32 @@ function persistScenarioPack(job, pushEvent) {
       return;
     }
     fs.copyFileSync(path.join(job.workDir, file), path.join(PACKS_DIR, file));
-    pushEvent(job, 'pack.persisted', { file, dir: PACKS_DIR });
+
+    // 第三产物：workbench.json（校验失败只警告，不阻断场景包主链路）
+    let workbenchFile = null;
+    const wbFiles = fs.readdirSync(job.workDir).filter(f => f.endsWith('.workbench.json'));
+    if (wbFiles.length) {
+      try {
+        const wb = JSON.parse(fs.readFileSync(path.join(job.workDir, wbFiles[0]), 'utf8'));
+        const wbErrors = validateWorkbench(wb, pack.industry?.id);
+        if (wbErrors.length) {
+          pushEvent(job, 'pack.workbench.invalid', { errors: wbErrors });
+        } else {
+          fs.mkdirSync(WORKBENCH_DIR, { recursive: true });
+          fs.copyFileSync(path.join(job.workDir, wbFiles[0]), path.join(WORKBENCH_DIR, wbFiles[0]));
+          workbenchFile = wbFiles[0];
+        }
+      } catch (err) {
+        pushEvent(job, 'pack.workbench.invalid', { errors: [err?.message || String(err)] });
+      }
+    } else {
+      pushEvent(job, 'pack.workbench.invalid', { errors: ['未生成 .workbench.json 产物（工作台行业将不可用）'] });
+    }
+
+    pushEvent(job, 'pack.persisted', {
+      file, dir: PACKS_DIR, workbenchFile, workbenchDir: workbenchFile ? WORKBENCH_DIR : null,
+      artifacts: [file, workbenchFile, 'preview.md'].filter(Boolean),
+    });
   } catch (err) {
     pushEvent(job, 'pack.invalid', { errors: [err?.message || String(err)] });
   }
@@ -432,7 +480,7 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
           return deny(`只允许写入当前任务目录：${target || '(空)'}`);
         }
         // scenario-pack 任务：仅对任务目录内的 .fieldkit.json/.md 直通放行（有次数上限），避免审批卡死
-        if (job.taskType === 'scenario-pack' && /\.(fieldkit\.json|md)$/i.test(String(target))) {
+        if (job.taskType === 'scenario-pack' && /\.(fieldkit\.json|workbench\.json|md)$/i.test(String(target))) {
           job.packWrites = (job.packWrites || 0) + 1;
           if (job.packWrites > MAX_PACK_WRITES) return deny(`案例包写入次数超限（${MAX_PACK_WRITES}）`);
           return allow();

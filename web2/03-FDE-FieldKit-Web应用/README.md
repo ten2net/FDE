@@ -91,12 +91,13 @@ fde-toolbox/
 
 ## AI 创作向导：生成行业案例包
 
-在「场景工作室」顶部的 **AI 创作向导** 中，依次选择国民经济一级门类 / 二级大类 / 三级中类（数据来自 `src/data/gbt4754-tree.json`，精简 GB/T 4754-2017），点击「生成案例包」。后端会以 `taskType=scenario-pack` 调用 Agent，注入 `fde-industry-pack` skill 规范，让 agent 产出双产物：
+在「场景工作室」顶部的 **AI 创作向导** 中，依次选择国民经济一级门类 / 二级大类 / 三级中类（数据来自 `src/data/gbt4754-tree.json`，精简 GB/T 4754-2017），点击「生成案例包」。后端会以 `taskType=scenario-pack` 调用 Agent，注入 `fde-industry-pack` skill 规范，让 agent 产出**三产物**：
 
 - `<slug>.fieldkit.json`：合法 `fieldkit-scenario/v1` 案例包，落盘到 `data/scenario-packs/`（宿主绑定挂载到容器），`GET /api/scenario-packs` 实时热加载，可在场景工作室「一键载入」；
-- `preview.md`：对齐现有 10 篇结构的 Markdown 预览产物（可在向导中下载）。
+- `preview.md`：对齐现有案例结构的 Markdown 预览产物（可在向导中下载）；
+- `<slug>.workbench.json`：行业工作台配置（部门→岗位→关注点，无 faqs），落盘到 `data/workbench-packs/`。宿主运行 `npm run gen:industries`（即 `node scripts/gen-data.mjs`）后，配置按 `id` 去重合并进 `src/data/industries.json`，新行业即出现在「行业工作台」（每岗位自动生成 10 条 FAQ）。重复运行结果一致，内置 10 行业不会被覆盖。
 
-生成任务对任务目录内的 `.fieldkit.json` / `.md` 写入直通放行（有次数上限），普通问答任务仍走人工审批，不受影响。
+生成任务对任务目录内的 `.fieldkit.json` / `.workbench.json` / `.md` 写入直通放行（有次数上限），普通问答任务仍走人工审批，不受影响。工作台配置目录与场景包目录一样需可写：首次部署若由 root 创建，先执行 `chown -R 1000:1000 data/workbench-packs data/scenario-packs`。
 
 **发布到线上知识库（宿主侧完成，后端不碰 git）**：容器内无 git 凭据，向导生成只让 FieldKit 场景即时生效；要让 GitHub Pages 上的 Dashboard 也更新，按以下步骤：
 

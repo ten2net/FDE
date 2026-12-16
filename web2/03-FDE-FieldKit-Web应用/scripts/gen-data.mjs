@@ -1,8 +1,40 @@
-// 生成 10 行业 × 岗位 × 10 条 FAQ 的数据集
+// 生成行业 × 岗位 × 10 条 FAQ 的数据集
 // 方法：九阶段问题模板库 + 行业/岗位要素注入 + 稳定哈希分散选题
+// 数据源：内置 INDUSTRIES（industries-config.mjs） + data/workbench-packs/*.workbench.json（AI 向导生成）
+// 说明：workbench 配置按 id 去重、仅追加新行业（不覆盖内置行业）；源 .mjs 永不被改写，重复运行输出一致。
 import fs from 'fs';
+import path from 'path';
 import { fileURLToPath } from 'url';
 import { INDUSTRIES, STAGES } from './industries-config.mjs';
+
+// 合并 AI 向导生成的行业工作台配置（零侵入：不修改 industries-config.mjs 源码）
+const WORKBENCH_DIR = fileURLToPath(new URL('../data/workbench-packs/', import.meta.url));
+function loadWorkbenchIndustries() {
+  const seen = new Set(INDUSTRIES.map(i => i.id));
+  const extra = [];
+  if (!fs.existsSync(WORKBENCH_DIR)) return extra;
+  for (const file of fs.readdirSync(WORKBENCH_DIR).filter(f => f.endsWith('.workbench.json')).sort()) {
+    try {
+      const item = JSON.parse(fs.readFileSync(path.join(WORKBENCH_DIR, file), 'utf8'));
+      if (seen.has(item.id)) continue; // 幂等：同 id 已存在则跳过
+      const required = ['id', 'name', 'modeShort'];
+      if (required.some(k => !item[k]) || !Array.isArray(item.constraints) || !Array.isArray(item.scenarios) || !Array.isArray(item.depts)) {
+        console.warn(`[workbench] 跳过配置不完整的文件：${file}`);
+        continue;
+      }
+      if (item.depts.some(d => !Array.isArray(d.roles) || d.roles.some(r => !Array.isArray(r) || r.length < 2))) {
+        console.warn(`[workbench] 跳过 roles 格式错误的文件（需 [name, focus] 二元组）：${file}`);
+        continue;
+      }
+      seen.add(item.id);
+      extra.push(item);
+    } catch (err) {
+      console.warn(`[workbench] 解析失败，跳过 ${file}：${err.message}`);
+    }
+  }
+  return extra;
+}
+const ALL_INDUSTRIES = [...INDUSTRIES, ...loadWorkbenchIndustries()];
 
 // 稳定哈希：保证同一岗位每次生成结果一致
 function hash(str) {
@@ -123,7 +155,7 @@ function buildFaqs(ind, roleName, focus) {
   return out;
 }
 
-const dataset = INDUSTRIES.map(ind => {
+const dataset = ALL_INDUSTRIES.map(ind => {
   let roleCount = 0, faqCount = 0;
   const depts = ind.depts.map(d => ({
     name: d.name,
@@ -147,5 +179,5 @@ const outputPath = fileURLToPath(new URL('../src/data/industries.json', import.m
 fs.writeFileSync(outputPath, JSON.stringify({ stages: STAGES, industries: dataset }, null, 2));
 const totalRoles = dataset.reduce((s, d) => s + d.roleCount, 0);
 const totalFaqs = dataset.reduce((s, d) => s + d.faqCount, 0);
-console.log('生成完成：行业', dataset.length, '岗位', totalRoles, 'FAQ', totalFaqs);
+console.log(`生成完成：行业 ${dataset.length}（内置 ${INDUSTRIES.length} + 工作台 ${dataset.length - INDUSTRIES.length}），岗位 ${totalRoles}，FAQ ${totalFaqs}`);
 console.log('每行业岗位/FAQ:', dataset.map(d => `${d.code} ${d.name} ${d.roleCount}/${d.faqCount}`).join(' | '));

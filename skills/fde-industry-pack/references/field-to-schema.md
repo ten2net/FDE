@@ -43,3 +43,17 @@ node -e "import('./src/scenario-validation.mjs').then(m=>console.log(m.validateS
 ```
 
 输出 `[]` 表示通过。常见错误：`schemaVersion` 写错、`name`/`modeShort` 空、`constraints` 或 `scenarios` 空数组、`stakeholders` 空、FAQ 缺 `role`/`question`/`answerPoints`。
+
+## 行业 → 工作台配置映射（第三产物 workbench.json）
+
+工作台配置是 `scripts/industries-config.mjs` 的 `INDUSTRIES` 元素 JSON 化，与场景包共享事实但 schema 不同：
+
+| workbench 字段 | 来源 | 与场景包的关系 |
+|---|---|---|
+| `id` | slug | 必须与 `.fieldkit.json` 的 `industry.id` 一致 |
+| `code` | 编号 | 从 `13` 起顺延（docs 已到 12、工作台内置到 10）；不作为去重键 |
+| `name` / `title` / `mode` / `modeShort` | H1 + 元信息「主模式」 | `name`/`modeShort` 与场景包逐字一致；`mode` 为完整描述 |
+| `constraints` / `scenarios` / `baseline` / `failure` / `nonGoals` | 场景速览表 | 与场景包逐字一致；各给满 4 条（FAQ 模板依赖 `{c1..c4}`/`{s1..s4}`） |
+| `depts` | 场景速览「决策链」+ 九步角色 | 新字段，按「使用/买单/审批/IT/合规」分组；`roles` 为 `[name, focus]` 二元组 |
+
+**不写 `faqs`、`roleCount`、`faqCount`**——由 `scripts/gen-data.mjs` 自动为每个岗位生成 10 条 FAQ（S1–S9）。`focus` 写成可注入 `{focus}` 占位符的关注点短句（如「把关场景优先级与合规红线」）。完整规则见 `workbench-config.md`。
