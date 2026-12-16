@@ -210,6 +210,20 @@ function getTeamToken() {
   } catch { return null; }
 }
 
+// 查询当前用户的活跃场景包任务（用于场景工作室禁用按钮与显示进度）。
+// 后端是进度单一真源；后端抖动时回退空数组，避免按钮被永久锁死。
+export function listActiveJobs() {
+  const token = getTeamToken();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  return fetch(`${AGENT_API_BASE}/agent/jobs?active=scenario-pack`, { headers })
+    .then(res => {
+      if (!res.ok) throw new Error(`查询活跃任务失败 (${res.status})`);
+      return res.json();
+    })
+    .then(data => Array.isArray(data?.jobs) ? data.jobs : [])
+    .catch(() => []);
+}
+
 // 通过任务协议调用 Agent：POST 建任务 → SSE 接收事件 → onEvent 逐事件回调。
 // 返回 Promise<{ jobId, answer, status }>。SSE 失败时回退轮询任务状态。
 export function askAgentJob({ faq, industry, question, projectId, onEvent, onStatus, onJob, taskType, industryPath } = {}) {

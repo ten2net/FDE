@@ -1,7 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Loader2, Download, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { askAgentJob, artifactUrl, fetchScenarioPacks, isRemoteConfigured } from './agent.js';
+import { askAgentJob, artifactUrl, fetchScenarioPacks, isRemoteConfigured, listActiveJobs } from './agent.js';
 import tree from './data/gbt4754-tree.json';
+
+// 任务进度阶段中文标签（后端 stage → 文案）。注意：与 agent.js 的九步 FAQ STAGE_LABEL 不是一回事。
+const PROGRESS_STAGE_LABEL = {
+  queued: '排队中', running: '启动中', starting: '启动中',
+  generating: '生成内容', artifact: '写入产物', persisted: '落盘中',
+  done: '完成', error: '出错',
+};
 
 // AI 创作向导：国民经济三级行业选择 → 驱动 agent 用 fde-industry-pack skill 生成案例包
 export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
@@ -16,7 +23,25 @@ export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
   const [persisted, setPersisted] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
+  const [activeJob, setActiveJob] = useState(null); // 后端活跃场景包任务（按钮禁用与进度的单一真源）
   const logRef = useRef(null);
+
+  // 每 2s 侦听当前用户的活跃场景包任务：控制按钮可用性 + 展示进度。
+  // SSE 仅负责日志与产物展示；按钮/进度以 activeJob 为准，避免两套状态互相打架。
+  useEffect(() => {
+    let alive = true;
+    let timer = null;
+    const tick = async () => {
+      const jobs = await listActiveJobs();
+      if (!alive) return;
+      // 优先展示自己刚提交的任务（jobId 命中），否则取第一条
+      const mine = jobId && jobs.find(j => j.jobId === jobId);
+      setActiveJob(mine || jobs[0] || null);
+      timer = setTimeout(tick, 2000);
+    };
+    tick();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [jobId]);
 
   const l1List = tree.industries;
   const l2List = useMemo(() => l1List.find(x => x.code === l1Code)?.children || [], [l1Code]);
@@ -80,7 +105,8 @@ export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
     } catch (e) { setError(e?.message || '载入失败'); }
   }
 
-  const busy = status === 'running';
+  // 后端活跃任务是按钮禁用的单一真源；status==='running' 仅作 SSE 已开始但轮询未返回的过渡兜底
+  const busy = !!activeJob || status === 'running';
 
   return <section className="studio-section wizard-panel">
     <h3>AI 创作向导 <small>选择国民经济三级行业，由 agent 用 fde-industry-pack skill 生成案例包</small></h3>
@@ -108,6 +134,12 @@ export default function ScenarioPackWizard({ onGenerated, onRefresh }) {
         {loaded ? <><CheckCircle2 size={13}/> 已载入</> : <><Download size={13}/> 一键载入到编辑器</>}
       </button>}
     </div>
+    {activeJob && <div className="wizard-progress">
+      <span className="onto-progress-text">
+        {PROGRESS_STAGE_LABEL[activeJob.stage] || '处理中'} · 约 {activeJob.progress}%
+      </span>
+      <div className="onto-progress"><div style={{ width: `${activeJob.progress}%` }}/></div>
+    </div>}
     {persisted && <div className="wizard-note">
       <b>三产物已生成：</b>{(persisted.artifacts || []).join('、') || 'preview.md'}。
       场景包已自动加载到场景工作室；<b>行业工作台</b>需宿主运行 <code>node scripts/gen-data.mjs</code> 合并 <code>{persisted.workbenchFile || '<slug>.workbench.json'}</code> 后才会生效。

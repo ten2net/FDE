@@ -829,6 +829,24 @@ export function createAgentRoutes({ industries, projects, json, allowedOrigins }
       return undefined;
     }
 
+    // 列出当前用户的活跃场景包任务（进度单一真源，供场景工作室侦听/禁用按钮/显示进度）
+    if (req.method === 'GET' && url.pathname === '/api/agent/jobs'
+        && url.searchParams.get('active') === 'scenario-pack') {
+      const active = [...jobs.values()]
+        .filter(j => j.taskType === 'scenario-pack' && j.ownerId === user.id
+          && ['queued', 'running'].includes(j.status))
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+      return send(200, {
+        jobs: active.map(j => {
+          const { progress, stage } = computePackProgress(j);
+          return {
+            jobId: j.jobId, status: j.status, progress, stage,
+            eventsCount: j.events?.length || 0, createdAt: j.createdAt,
+          };
+        }),
+      });
+    }
+
     // 查询任务状态（轮询回退）
     const jobMatch = url.pathname.match(/^\/api\/agent\/jobs\/([^/]+)$/);
     if (req.method === 'GET' && jobMatch) {
@@ -864,6 +882,28 @@ function summarize(value, max) {
 function sanitizeJob(job) {
   const { approvals, _listeners, workDir, ...rest } = job;
   return rest;
+}
+
+// 基于事件序列估算场景包任务进度（启发式，非精确百分比；单调不回退）。
+// 不写回 job、不改持久化结构——前端据此展示进度条与禁用按钮。
+function computePackProgress(job) {
+  const types = (job.events || []).map(e => e.type);
+  const has = t => types.includes(t);
+  const count = t => types.filter(x => x === t).length;
+
+  if (job.status === 'completed') return { progress: 100, stage: 'done' };
+  if (['failed', 'cancelled', 'interrupted'].includes(job.status)) return { progress: 100, stage: 'error' };
+
+  // 从后往前判定：后段事件存在即覆盖前段，天然避免 delta 重置导致回退
+  if (has('pack.persisted')) return { progress: 90, stage: 'persisted' };
+  if (has('artifact.created')) return { progress: 75, stage: 'artifact' };
+  const writes = count('tool.completed');
+  if (writes > 0) return { progress: 60 + Math.min(writes, 3) * 3, stage: 'artifact' };
+  const deltas = count('assistant.delta');
+  if (deltas > 0) return { progress: 20 + Math.min(deltas, 8) * 5, stage: 'generating' };
+  if (has('job.started')) return { progress: 15, stage: 'starting' };
+  if (has('job.running')) return { progress: 10, stage: 'running' };
+  return { progress: 5, stage: 'queued' };
 }
 
 async function readJson(req) {
